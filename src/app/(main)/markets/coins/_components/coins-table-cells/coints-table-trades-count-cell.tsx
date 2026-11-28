@@ -16,7 +16,7 @@ export function CoinsTableTradesCountCell({
 
     return (
         <TableCell className="font-mono">
-            { formatNumber({ number: String(tradesCount), decimals: false }) }
+            { formatNumber({ value: String(tradesCount), decimals: false }) }
         </TableCell>
     );
 };

@@ -38,7 +38,7 @@ export function ChangeStepsList({
                                 key={ `${index}` }
                             >
                                 {
-                                    formatChange(Number(formatNumber('0')))
+                                    formatChange(Number(formatNumber({ value: '0' })))
                                 }
                             </span>
                         )

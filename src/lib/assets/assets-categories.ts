@@ -1,14 +1,22 @@
 import { formatSymbol } from "../format";
 
-export type AssetType = 'stable' | 'major' | 'altcoin';
+export type AssetCategory = 'stable' | 'major' | 'altcoin';
 
-export type AssetsTypeOptions = {
+type CategoriesPriorityRecord = Record<AssetCategory, number>;
+
+export const categoriesPriority = {
+    major: 1,
+    altcoin: 2,
+    stable: 3,
+} as const satisfies CategoriesPriorityRecord;
+
+export interface AssetsCategoryOptions {
     stables?: boolean;
     majors?: boolean;
     altcoins?: boolean;
 };
 
-export function getAssetType(
+export function getAssetCategory(
     symbol: string,
 ) {
     const formattedSymbol = formatSymbol(

@@ -1,13 +1,14 @@
 import { sortAssets } from "@/lib/assets/assets-sorting";
 import { useFuturesTickersStore } from "@/store/use-futures-tickers-store";
 import { useEffect, useMemo } from "react";
-import { UseAssetsParams } from "./use-assets.types";
+import { UseAssetsParams } from "./types";
 
 export function useFuturesAssets({
     limit = 5,
     sortOption = 'volume',
     sortOrder = 'desc',
-    typeOptions = {
+    timeframeKey = '1D',
+    categoryOptions = {
         stables: false,
         majors: true,
         altcoins: true,
@@ -42,14 +43,16 @@ export function useFuturesAssets({
             assets: tickersList,
             sortOption,
             sortOrder,
-            typeOptions,
+            timeframeKey,
+            categoryOptions,
             limit,
         });
     }, [
         tickers,
         sortOption,
         sortOrder,
-        typeOptions,
+        timeframeKey,
+        categoryOptions,
         limit,
     ]);
 

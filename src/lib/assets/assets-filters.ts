@@ -1,6 +1,6 @@
-import { SpotAsset } from "@/hooks/assets/use-spot-assets";
+import { SpotAsset } from "@/store/use-spot-tickers-store";
 import { AssetPoints } from "./assets-calculations";
-import { AssetsTypeOptions, getAssetType } from "./assets-types";
+import { AssetCategory, AssetsCategoryOptions, getAssetCategory } from "./assets-categories";
 
 export function filterAssetsByPair(
     assets: SpotAsset[],
@@ -21,32 +21,32 @@ export function filterAssetsByPair(
     );
 };
 
-export function filterAssetsByType(
+export function filterAssetsByCategory(
     assets: SpotAsset[],
-    type: AssetsTypeOptions,
+    type: AssetsCategoryOptions,
 ) {
     if (!Array.isArray(assets)) return [];
 
     return (
         assets.filter((a) => {
-            const assetType = getAssetType(a.s);
+            const assetCategory: AssetCategory = getAssetCategory(a.s);
 
             if (
                 type.stables === false
                 &&
-                assetType === 'stable'
+                assetCategory === 'stable'
             ) return false;
 
             if (
                 type.majors === false
                 &&
-                assetType === 'major'
+                assetCategory === 'major'
             ) return false;
 
             if (
                 type.altcoins === false
                 &&
-                assetType === 'altcoin'
+                assetCategory === 'altcoin'
             ) return false;
 
             return true;

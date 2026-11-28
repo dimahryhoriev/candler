@@ -9,6 +9,7 @@ import { CoinsTableContentFutures } from "./coins-table-content-futures";
 import { CoinsTableContentSpot } from "./coins-table-content-spot";
 import { CoinsTableHeader } from "./coins-table-header";
 import { CoinsTableTabs } from "./coins-table-tabs";
+import { ColumnSortConfig } from "./coins-table.config";
 
 export type CoinsTableTab = 'overview' | 'performance' | 'futures';
 export type CoinsTableMarket = 'futures' | 'spot';
@@ -16,6 +17,10 @@ export type CoinsTableMarket = 'futures' | 'spot';
 export function CoinsTable() {
     const [tab, setTab] = useState<CoinsTableTab>('overview');
     const [limit, setLimit] = useState<number>(12);
+    const [sortConfig, setSortConfig] = useState<ColumnSortConfig>({
+        sortOption: 'volume',
+        timeframeKey: '1D',
+    });
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -27,6 +32,21 @@ export function CoinsTable() {
         containerRef,
         `${tab}-${limit}`,
     );
+
+    const handleSortConfigChange = (clickedSort: ColumnSortConfig) => {
+        setSortConfig(prev => {
+            const isSameColumn =
+                prev.sortOption === clickedSort.sortOption &&
+                prev.timeframeKey === clickedSort.timeframeKey;
+
+            return {
+                ...clickedSort,
+                sortOrder: isSameColumn && prev.sortOrder === 'desc'
+                    ? 'asc'
+                    : 'desc'
+            }
+        })
+    };
 
     return (
         <div className="flex flex-col gap-3 w-full">
@@ -50,6 +70,8 @@ export function CoinsTable() {
                         <CoinsTableHeader
                             tab={ tab }
                             market={ market }
+                            sort={ sortConfig }
+                            onSortConfigChange={ handleSortConfigChange }
                         />
                         {
                             tab === 'futures'
@@ -57,12 +79,14 @@ export function CoinsTable() {
                                     <CoinsTableContentFutures
                                         limit={ limit }
                                         tab={ tab }
+                                        sort={ sortConfig }
                                     />
                                 )
                                 : (
                                     <CoinsTableContentSpot
                                         limit={ limit }
                                         tab={ tab }
+                                        sort={ sortConfig }
                                     />
                                 )
                         }

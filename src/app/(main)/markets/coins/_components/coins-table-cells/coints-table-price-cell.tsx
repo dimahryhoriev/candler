@@ -16,7 +16,7 @@ export function CoinsTablePriceCell({
 
     return (
         <TableCell className="font-mono">
-            ${ formatNumber({ number: price }) }
+            ${ formatNumber({ value: price }) }
         </TableCell>
     );
 };

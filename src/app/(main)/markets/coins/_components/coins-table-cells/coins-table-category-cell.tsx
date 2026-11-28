@@ -1,5 +1,5 @@
 import { TableCell } from "@/components/ui/table";
-import { getAssetType } from "@/lib/assets/assets-types";
+import { getAssetCategory } from "@/lib/assets/assets-categories";
 import { capitalizeString } from "@/lib/format";
 
 export function CoinsTableCategoryCell({
@@ -13,7 +13,7 @@ export function CoinsTableCategoryCell({
         );
     };
 
-    const category = getAssetType(symbol);
+    const category = getAssetCategory(symbol);
 
     return (
         <TableCell>
