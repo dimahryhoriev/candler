@@ -16,7 +16,7 @@ export function CoinsTableVolumeCell({
 
     return (
         <TableCell>
-            { formatNumber({ number: volume, notation: 'compact' }) }
+            { formatNumber({ value: volume, notation: 'compact' }) }
         </TableCell>
     );
 };

@@ -1,26 +1,28 @@
 import { useFuturesAssets } from "@/hooks/assets/use-futures-assets";
-import { getAssetsSymbols } from "@/lib/assets/assets-unpackers";
-import { useMemo } from "react";
 import { CoinsTableTab } from "./coins-table";
 import { CoinsTableBody } from "./coins-table-body";
+import { ColumnSortConfig } from "./coins-table.config";
+
+interface CoinsTableContentFuturesParams {
+    limit: number;
+    tab: CoinsTableTab;
+    sort: ColumnSortConfig;
+};
 
 export function CoinsTableContentFutures({
     limit,
     tab,
-}: {
-    limit: number;
-    tab: CoinsTableTab;
-}) {
+    sort,
+}: CoinsTableContentFuturesParams) {
     const { assets } = useFuturesAssets({
         limit,
-        typeOptions: {
+        categoryOptions: {
             stables: false,
             majors: true,
             altcoins: true,
         },
+        ...sort,
     });
-
-    const symbols = useMemo(() => getAssetsSymbols(assets), [assets]);
 
     return (
         <CoinsTableBody

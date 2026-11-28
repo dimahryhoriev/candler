@@ -53,7 +53,7 @@ export function AssetsList({
                         });
 
                         const formattedSymbol = asset?.s ?? '--';
-                        const formattedPrice = formatNumber(asset?.c);
+                        const formattedPrice = formatNumber({ value: asset?.c });
                         const formattedChange = formatChange(changePercent);
 
                         return (

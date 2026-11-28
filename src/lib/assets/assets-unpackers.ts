@@ -1,4 +1,4 @@
-import { SpotAsset } from "@/hooks/assets/use-spot-assets";
+import { SpotAsset } from "@/store/use-spot-tickers-store";
 
 export function getAssetsSymbols(
     assets: (SpotAsset | undefined)[],

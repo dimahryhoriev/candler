@@ -16,7 +16,7 @@ export function CoinsTableAvgTradeSizeCell({
 
     return (
         <TableCell className="font-mono">
-            ${ formatNumber({ number: String(averageTradeSize), decimals: false }) }
+            ${ formatNumber({ value: String(averageTradeSize), decimals: false }) }
         </TableCell>
     );
 }

@@ -29,30 +29,30 @@ function findNonZeroValue(
 };
 
 interface FormatNumberParams {
-    number: string | undefined;
+    value?: string;
     notation?: 'standard' | 'compact';
     decimals?: boolean;
 };
 
 export function formatNumber({
-    number,
+    value,
     notation = 'standard',
     decimals = true,
 }: FormatNumberParams) {
-    if (!number) {
+    if (!value) {
         return (
             '-- --'
         );
     };
 
     if (notation === 'compact') {
-        return Number(number).toLocaleString('en-US', {
+        return Number(value).toLocaleString('en-US', {
             notation: 'compact',
             maximumFractionDigits: 2,
         }).replace(/([KMBTQ])$/, ' $1');
     };
 
-    const [int, fract = '00'] = number.split('.');
+    const [int, fract = '00'] = value.split('.');
 
     const intNonZeroValue = findNonZeroValue(int);
     const fractNonZeroValue = findNonZeroValue(fract);
