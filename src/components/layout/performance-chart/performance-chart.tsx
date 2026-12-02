@@ -36,7 +36,7 @@ export function PerformanceChart({
 
     const { assets } = useSpotAssets({
         limit: assetsLimit,
-        typeOptions: {
+        categoryOptions: {
             stables: false,
             majors: assetsType === 'majors',
             altcoins: assetsType === 'altcoins',

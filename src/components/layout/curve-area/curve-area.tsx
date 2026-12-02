@@ -3,10 +3,17 @@ import { ColorsMap } from "@/lib/charts/colors";
 import { Point } from "@/lib/math/point";
 import { useCurveHover } from "./hooks/use-curve-hover";
 
-export type Curve = {
+export interface Curve {
     symbol: string;
     line: string;
     fill: string;
+};
+
+interface CurveAreaProps {
+    curves: Curve[];
+    colorsMap: ColorsMap;
+    cursorPosition?: Point | null;
+    assetsPoints: AssetPoints[];
 };
 
 export function CurveArea({
@@ -14,12 +21,7 @@ export function CurveArea({
     colorsMap,
     cursorPosition,
     assetsPoints,
-}: {
-    curves: Curve[];
-    colorsMap: ColorsMap;
-    cursorPosition?: Point | null;
-    assetsPoints: AssetPoints[];
-}) {
+}: CurveAreaProps) {
     const hoveredCurve = useCurveHover(
         assetsPoints,
         cursorPosition ?? null,

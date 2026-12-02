@@ -3,17 +3,19 @@ import { ChartAnchor } from "@/lib/charts/snapping";
 import { dateTimeFormatters, formatChange, formatSymbol } from "@/lib/format";
 import { Point } from "@/lib/math/point";
 
+interface PerformanceChartGuidelineProps {
+    linePositionX: number;
+    canvasHeight: number;
+    anchors: (ChartAnchor | null)[];
+    colorsMap: ColorsMap;
+};
+
 export function PerformanceChartGuideline({
     linePositionX,
     canvasHeight,
     anchors,
     colorsMap,
-}: {
-    linePositionX: number;
-    canvasHeight: number;
-    anchors: (ChartAnchor | null)[];
-    colorsMap: ColorsMap;
-}) {
+}: PerformanceChartGuidelineProps) {
     return (
         <g>
             <line
@@ -44,15 +46,17 @@ export function PerformanceChartGuideline({
     )
 };
 
+interface PerformanceChartTooltipProps {
+    anchors: ChartAnchor[];
+    crosshairPosition: Point;
+    colorsMap: ColorsMap;
+};
+
 export function PerformanceChartTooltip({
     anchors,
     crosshairPosition,
     colorsMap,
-}: {
-    anchors: ChartAnchor[];
-    crosshairPosition: Point;
-    colorsMap: ColorsMap;
-}) {
+}: PerformanceChartTooltipProps) {
     const anchorTimeMs = crosshairPosition.x === 0
         ? anchors[0].point.changeValues.openTime
         : anchors[0].point.changeValues.closeTime

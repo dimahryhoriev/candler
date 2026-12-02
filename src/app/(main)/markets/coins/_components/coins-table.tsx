@@ -18,7 +18,7 @@ export function CoinsTable() {
     const [tab, setTab] = useState<CoinsTableTab>('overview');
     const [limit, setLimit] = useState<number>(12);
     const [sortConfig, setSortConfig] = useState<ColumnSortConfig>({
-        sortOption: 'volume',
+        sortOption: 'rank',
         timeframeKey: '1D',
     });
 
