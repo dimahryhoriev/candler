@@ -14,17 +14,19 @@ import { performanceChartTimeframesCanvasMap } from "./performance-chart";
 import { PerformanceChartGuideline, PerformanceChartTooltip } from "./performance-chart-crosshair";
 import { PerformanceChartStartline } from "./performance-chart-startline";
 
+interface PerformanceChartViewportProps {
+    assetsKlines: AssetKlines[];
+    colorsMap: ColorsMap;
+    timeframeKey: TimeframeKey;
+    isLoading: boolean;
+};
+
 export function PerformanceChartViewport({
     assetsKlines,
     colorsMap,
     timeframeKey,
     isLoading,
-}: {
-    assetsKlines: AssetKlines[];
-    colorsMap: ColorsMap;
-    timeframeKey: TimeframeKey;
-    isLoading: boolean;
-}) {
+}: PerformanceChartViewportProps) {
     const { canvasRef, canvasRect } = useCanvasRect();
 
     const hasData = !isLoading && Boolean(assetsKlines?.length);
@@ -69,13 +71,11 @@ export function PerformanceChartViewport({
             "
         >
             <div
-                className="
-                flex w-full h-auto gap-3
-            "
+                className="flex w-full gap-3"
+                ref={ canvasRef }
             >
                 <svg
-                    className="w-full h-full"
-                    ref={ canvasRef }
+                    className="w-full"
                     onPointerMove={ onPointerMove }
                     onPointerLeave={ onPointerLeave }
                 >
