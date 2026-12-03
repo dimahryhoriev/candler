@@ -109,3 +109,17 @@ export function findClosestPoint({
 
     return closestPoint;
 };
+
+export function findHighestCanvasPoint(
+    points: Point[],
+): Point | undefined {
+    if (!points.length) return;
+
+    return points.reduce(
+        (acc, curr) => (
+            curr.y < acc.y
+                ? curr
+                : acc
+        )
+    );
+};
