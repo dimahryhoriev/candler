@@ -1,11 +1,16 @@
+import { ChartBadge } from "@/components/ui/chart/chart-badge";
+import { ChartPointMarker } from "@/components/ui/chart/chart-point-marker";
 import { useCanvasRect } from "@/hooks/use-canvas-rect";
 import { AssetKlines } from "@/lib/api/fetch-klines";
 import { calculateAssetsChanges, scaleAssetsChangesToPoints } from "@/lib/assets/assets-calculations";
+import { getLastAssetsPoints } from "@/lib/assets/assets-unpackers";
 import { ColorsMap } from "@/lib/charts/colors";
 import { buildAssetsCurves } from "@/lib/charts/curves";
 import { snapChartCrosshair } from "@/lib/charts/snapping";
 import { TimeframeKey } from "@/lib/charts/timeframes";
+import { formatChange } from "@/lib/format";
 import { calculateChangeSteps, getChangeBounds } from "@/lib/math/change";
+import { findHighestCanvasPoint } from "@/lib/math/point";
 import { ChangeStepsList } from "../change-steps-list";
 import { CurveArea } from "../curve-area/curve-area";
 import { TimeframeTicks } from "../timeframe-ticks";
@@ -46,6 +51,16 @@ export function PerformanceChartViewport({
         changeBounds,
     );
 
+    const lastPoints = getLastAssetsPoints(assetsPoints);
+
+    const highestPosition = findHighestCanvasPoint(
+        lastPoints.map(p => p.point.position)
+    );
+
+    const highestLastPoint = highestPosition
+        ? lastPoints.find(p => highestPosition.y === p.point.position.y)
+        : undefined
+
     const basePoints = assetsPoints[0]?.points;
     const snappedCrosshair = crosshairPoint && basePoints?.length
         ? snapChartCrosshair(assetsPoints, crosshairPoint)
@@ -72,42 +87,72 @@ export function PerformanceChartViewport({
         >
             <div
                 className="flex w-full gap-3"
-                ref={ canvasRef }
             >
-                <svg
-                    className="w-full"
-                    onPointerMove={ onPointerMove }
-                    onPointerLeave={ onPointerLeave }
+                <div
+                    className="relative flex w-full h-full"
+                    ref={ canvasRef }
                 >
+                    <svg
+                        className="w-full overflow-visible"
+                        onPointerMove={ onPointerMove }
+                        onPointerLeave={ onPointerLeave }
+                    >
+                        {
+                            hasData
+                                ? (
+                                    <CurveArea
+                                        curves={ curves }
+                                        colorsMap={ colorsMap }
+                                        cursorPosition={ crosshairPoint }
+                                        assetsPoints={ assetsPoints }
+                                    />
+                                )
+                                : (
+                                    <PerformanceChartStartline
+                                        canvasRect={ canvasRect }
+                                    />
+                                )
+                        }
+                        {
+                            snappedCrosshair && canvasRect
+                                ? (
+                                    <PerformanceChartGuideline
+                                        linePositionX={ snappedCrosshair?.positionX }
+                                        canvasHeight={ canvasRect.height }
+                                        colorsMap={ colorsMap }
+                                        anchors={ snappedCrosshair?.anchors }
+                                    />
+                                )
+                                : null
+                        }
+                        {
+                            lastPoints.map((p) => {
+                                const color = colorsMap.get(p.symbol);
+
+                                return p.symbol && (
+                                    <ChartPointMarker
+                                        key={ p.symbol }
+                                        position={ p.point.position }
+                                        color={
+                                            color
+                                                ? `var(${color})`
+                                                : undefined
+                                        }
+                                    />
+                                );
+                            })
+                        }
+                    </svg>
                     {
-                        hasData
-                            ? (
-                                <CurveArea
-                                    curves={ curves }
-                                    colorsMap={ colorsMap }
-                                    cursorPosition={ crosshairPoint }
-                                    assetsPoints={ assetsPoints }
-                                />
-                            )
-                            : (
-                                <PerformanceChartStartline
-                                    canvasRect={ canvasRect }
-                                />
-                            )
+                        highestLastPoint && <ChartBadge
+                            position={ highestLastPoint.point.position }
+                            backgroundColor={ `var(${colorsMap.get(highestLastPoint.symbol)})` }
+                            value={ formatChange(
+                                Number(highestLastPoint.point.changeValues.change)
+                            ) }
+                        />
                     }
-                    {
-                        snappedCrosshair && canvasRect
-                            ? (
-                                <PerformanceChartGuideline
-                                    linePositionX={ snappedCrosshair?.positionX }
-                                    canvasHeight={ canvasRect.height }
-                                    colorsMap={ colorsMap }
-                                    anchors={ snappedCrosshair?.anchors }
-                                />
-                            )
-                            : null
-                    }
-                </svg>
+                </div>
                 {
                     <ChangeStepsList
                         changeSteps={ changeSteps }

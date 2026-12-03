@@ -1,4 +1,4 @@
-import { AssetIcon } from "@/components/ui/asset-icon";
+import { AssetIcon } from "@/components/ui/icons/asset-icon";
 import { TableCell } from "@/components/ui/table";
 import { formatSymbol } from "@/lib/format";
 
