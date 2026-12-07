@@ -1,10 +1,10 @@
-import { AssetPoint, AssetPoints } from "../assets/assets-calculations";
+import { AssetChangePoint, AssetChangePoints } from "../assets/assets-calculations";
 import { getOldestAsset } from "../assets/assets-filters";
 import { findClosestPoint, Point } from "../math/point";
 
 export type ChartAnchor = {
     symbol: string;
-    point: AssetPoint;
+    point: AssetChangePoint;
 };
 
 export type Crosshair = {
@@ -14,10 +14,10 @@ export type Crosshair = {
 };
 
 export function snapChartCrosshair(
-    assetsPoints: AssetPoints[],
+    assetsChangePoints: AssetChangePoints[],
     crosshairPoint: Point,
 ): Crosshair {
-    const oldestAsset = getOldestAsset(assetsPoints);
+    const oldestAsset = getOldestAsset(assetsChangePoints);
     const basePoints = oldestAsset?.points ?? [];
     const basePoint = findClosestPoint({
         points: basePoints.map(p => p.position),
@@ -36,7 +36,7 @@ export function snapChartCrosshair(
             ??
             0,
         anchors:
-            assetsPoints.map(
+            assetsChangePoints.map(
                 (a) => {
                     const points = a.points.map(p => p.position);
                     const closestPoint = findClosestPoint({

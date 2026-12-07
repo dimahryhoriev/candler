@@ -1,6 +1,6 @@
 'use client'
 
-import { PerformanceChart } from "@/components/layout/performance-chart/performance-chart";
+import { PerformanceChart } from "@/components/layout/charts/performance-chart/performance-chart";
 
 export function HomeChartsSection() {
     return (

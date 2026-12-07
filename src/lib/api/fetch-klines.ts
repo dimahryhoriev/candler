@@ -1,3 +1,5 @@
+import { ApiSchemas } from "@/api";
+
 const REST_BASE_URL =
     process.env.NEXT_PUBLIC_BINANCE_SPOT_REST_URL
     ??
@@ -17,6 +19,8 @@ export type KlineItem = {
     closeTime: number;
     openPrice: number;
     closePrice: number;
+    totalVolume: number;
+    takerBuyVolume: number;
 }
 
 export type AssetKlines = {
@@ -50,13 +54,15 @@ export async function fetchKlines({
                     throw new Error(`Failed to fetch klines for ${symbol}: ${res.statusText}`);
                 };
 
-                const rawKlines: (string | number)[][] = await res.json();
+                const rawKlines: ApiSchemas['RestSpotKlinesResponse'][] = await res.json();
                 const klines = rawKlines.map(
                     (kline) => ({
                         openTime: Number(kline[0]),
                         closeTime: Number(kline[6]),
                         openPrice: Number(kline[1]),
                         closePrice: Number(kline[4]),
+                        totalVolume: Number(kline[7]),
+                        takerBuyVolume: Number(kline[10]),
                     }),
                 );
 

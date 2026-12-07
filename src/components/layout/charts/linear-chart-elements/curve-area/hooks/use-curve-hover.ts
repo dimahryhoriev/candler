@@ -1,21 +1,21 @@
-import { AssetPoints } from "@/lib/assets/assets-calculations";
+import { AssetChangePoints } from "@/lib/assets/assets-calculations";
 import { findClosestPoint, findHypotenuse, Point } from "@/lib/math/point";
 import { useMemo } from "react";
 
 export function useCurveHover(
-    assetsPoints: AssetPoints[],
+    assetsChangePoints: AssetChangePoints[],
     cursorPosition?: Point | null,
     maxDistance: number = 5,
 ) {
     const hoveredCurve = useMemo(() => {
-        if (!cursorPosition || assetsPoints.length === 0) {
+        if (!cursorPosition || assetsChangePoints.length === 0) {
             return null;
         };
 
         let symbol: string | null = null;
         let minDistance = maxDistance;
 
-        for (const asset of assetsPoints) {
+        for (const asset of assetsChangePoints) {
             const closestPoint = findClosestPoint({
                 points: asset.points.map(p => p.position),
                 targetPoint: cursorPosition,
@@ -33,7 +33,7 @@ export function useCurveHover(
 
             return symbol;
         }
-    }, [cursorPosition, assetsPoints, maxDistance]);
+    }, [cursorPosition, assetsChangePoints, maxDistance]);
 
     return hoveredCurve;
 }

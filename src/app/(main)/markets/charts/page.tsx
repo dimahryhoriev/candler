@@ -1,4 +1,4 @@
-import { PerformanceChart } from "@/components/layout/performance-chart/performance-chart";
+import { PerformanceChart } from "@/components/layout/charts/performance-chart/performance-chart";
 import { Heading } from "@/components/ui/heading";
 
 export default function MarketsChartsPage() {

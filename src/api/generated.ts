@@ -366,6 +366,35 @@ export interface components {
              */
             count: number;
         };
+        /**
+         * @description Binance Spot REST kline item tuple:
+         *     - [0] Open time (int64)
+         *     - [1] Open price (string)
+         *     - [2] High price (string)
+         *     - [3] Low price (string)
+         *     - [4] Close price (string)
+         *     - [5] Volume (string)
+         *     - [6] Close time (int64)
+         *     - [7] Quote asset volume (string)
+         *     - [8] Number of trades (int)
+         *     - [9] Taker buy base asset volume (string)
+         *     - [10] Taker buy quote asset volume (CVD) (string)
+         *     - [11] Ignore (string)
+         */
+        RestSpotKlinesResponse: [
+            number,
+            string,
+            string,
+            string,
+            string,
+            string,
+            number,
+            string,
+            number,
+            string,
+            string,
+            string
+        ];
         RestFngResponse: {
             name: string;
             data: components["schemas"]["FngItem"][];

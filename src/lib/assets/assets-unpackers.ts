@@ -1,5 +1,5 @@
 import { SpotAsset } from "@/store/use-spot-tickers-store";
-import { AssetPoints } from "./assets-calculations";
+import { AssetChangePoints } from "./assets-calculations";
 
 export function getAssetsSymbols(
     assets: (SpotAsset | undefined)[],
@@ -16,9 +16,9 @@ export function getAssetsSymbols(
 };
 
 export function getLastAssetsPoints(
-    assetsPoints: AssetPoints[],
+    assetsChangePoints: AssetChangePoints[],
 ) {
-    return assetsPoints.map((ap) => ({
+    return assetsChangePoints.map((ap) => ({
         symbol: ap.symbol,
         point: ap.points[ap.points.length - 1],
     }));

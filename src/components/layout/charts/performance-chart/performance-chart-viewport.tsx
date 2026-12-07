@@ -7,15 +7,14 @@ import { getLastAssetsPoints } from "@/lib/assets/assets-unpackers";
 import { ColorsMap } from "@/lib/charts/colors";
 import { buildAssetsCurves } from "@/lib/charts/curves";
 import { snapChartCrosshair } from "@/lib/charts/snapping";
-import { TimeframeKey } from "@/lib/charts/timeframes";
+import { TimeframeKey, timeframesCanvasMap } from "@/lib/charts/timeframes";
 import { formatChange } from "@/lib/format";
 import { calculateChangeSteps, getChangeBounds } from "@/lib/math/change";
 import { findHighestCanvasPoint } from "@/lib/math/point";
-import { ChangeStepsList } from "../change-steps-list";
-import { CurveArea } from "../curve-area/curve-area";
-import { TimeframeTicks } from "../timeframe-ticks";
+import { ChangeStepsList } from "../../change-steps-list";
+import { TimeframeTicks } from "../../timeframe-ticks";
+import { CurveArea } from "../linear-chart-elements/curve-area/curve-area";
 import { useChartCrosshair } from "./hooks/use-chart-crosshair";
-import { performanceChartTimeframesCanvasMap } from "./performance-chart";
 import { PerformanceChartGuideline, PerformanceChartTooltip } from "./performance-chart-crosshair";
 import { PerformanceChartStartline } from "./performance-chart-startline";
 
@@ -46,12 +45,12 @@ export function PerformanceChartViewport({
     const changesValues = assetsChanges.flatMap(a => a.changes);
     const changeBounds = getChangeBounds(changesValues, canvasRect);
 
-    const assetsPoints = scaleAssetsChangesToPoints(
+    const assetsChangePoints = scaleAssetsChangesToPoints(
         assetsChanges,
         changeBounds,
     );
 
-    const lastPoints = getLastAssetsPoints(assetsPoints);
+    const lastPoints = getLastAssetsPoints(assetsChangePoints);
 
     const highestPosition = findHighestCanvasPoint(
         lastPoints.map(p => p.point.position)
@@ -61,14 +60,14 @@ export function PerformanceChartViewport({
         ? lastPoints.find(p => highestPosition.y === p.point.position.y)
         : undefined
 
-    const basePoints = assetsPoints[0]?.points;
+    const basePoints = assetsChangePoints[0]?.points;
     const snappedCrosshair = crosshairPoint && basePoints?.length
-        ? snapChartCrosshair(assetsPoints, crosshairPoint)
+        ? snapChartCrosshair(assetsChangePoints, crosshairPoint)
         : null
 
     const curves = (canvasRect && changesValues.length)
         ? buildAssetsCurves({
-            assetsPoints,
+            assetsChangePoints,
             canvasRect,
         })
         : []
@@ -89,7 +88,7 @@ export function PerformanceChartViewport({
                 className="flex w-full gap-3"
             >
                 <div
-                    className="relative flex w-full h-full"
+                    className="relative flex w-full min-h-full"
                     ref={ canvasRef }
                 >
                     <svg
@@ -104,7 +103,7 @@ export function PerformanceChartViewport({
                                         curves={ curves }
                                         colorsMap={ colorsMap }
                                         cursorPosition={ crosshairPoint }
-                                        assetsPoints={ assetsPoints }
+                                        assetsChangePoints={ assetsChangePoints }
                                     />
                                 )
                                 : (
@@ -161,11 +160,11 @@ export function PerformanceChartViewport({
                 }
             </div>
             <TimeframeTicks
-                assetsPoints={ assetsPoints }
+                assetsChangePoints={ assetsChangePoints }
                 timeframeKey={ timeframeKey }
                 canvasRect={ canvasRect }
                 isLoading={ !hasData }
-                TimeframesCanvasMap={ performanceChartTimeframesCanvasMap }
+                timeframesCanvasMap={ timeframesCanvasMap }
             />
             {
                 snappedCrosshair && crosshairPoint

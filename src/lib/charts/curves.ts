@@ -1,15 +1,15 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
-import { AssetPoints } from "../assets/assets-calculations";
+import { AssetChangePoints } from "../assets/assets-calculations";
 
 export function buildAssetsCurves({
-    assetsPoints,
+    assetsChangePoints,
     canvasRect,
 }: {
-    assetsPoints: AssetPoints[];
+    assetsChangePoints: AssetChangePoints[];
     canvasRect: CanvasRect;
 }) {
     return (
-        assetsPoints.map(
+        assetsChangePoints.map(
             (a) => {
                 const points = a.points;
                 const line = points.reduce(

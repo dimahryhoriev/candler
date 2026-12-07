@@ -11,14 +11,14 @@ export type AssetChanges = {
     }[];
 };
 
-export type AssetPoint = {
+export type AssetChangePoint = {
     position: Point;
     changeValues: Change;
 }
 
-export type AssetPoints = {
+export type AssetChangePoints = {
     symbol: string;
-    points: AssetPoint[];
+    points: AssetChangePoint[];
 };
 
 export type AssetArea = Record<string, number>;
@@ -58,7 +58,7 @@ export function calculateAssetsChanges(
     );
 };
 
-interface CalculateAverageTradeSize {
+interface CalculateAverageTradeSizeProps {
     quoteVolume: number;
     tradesCount: number;
 }
@@ -66,7 +66,7 @@ interface CalculateAverageTradeSize {
 export function calculateAverageTradeSize({
     quoteVolume,
     tradesCount,
-}: CalculateAverageTradeSize) {
+}: CalculateAverageTradeSizeProps) {
     if (
         tradesCount <= 0
         ||
@@ -87,7 +87,7 @@ export function calculateAverageTradeSize({
 export function scaleAssetsChangesToPoints(
     assetsChanges: AssetChanges[],
     changeBounds: ChangeBounds,
-): AssetPoints[] {
+): AssetChangePoints[] {
     const areas = scaleAssetsChangesToArea(
         assetsChanges,
         changeBounds,
