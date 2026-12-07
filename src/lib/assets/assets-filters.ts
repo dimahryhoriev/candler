@@ -1,5 +1,5 @@
 import { SpotAsset } from "@/store/use-spot-tickers-store";
-import { AssetPoints } from "./assets-calculations";
+import { AssetChangePoints } from "./assets-calculations";
 import { AssetCategory, AssetsCategoryOptions, getAssetCategory } from "./assets-categories";
 
 export function filterAssetsByPair(
@@ -55,14 +55,14 @@ export function filterAssetsByCategory(
 };
 
 export function getOldestAsset(
-    assetsPoints: AssetPoints[],
+    assetsChangePoints: AssetChangePoints[],
 ) {
-    return assetsPoints.reduce(
+    return assetsChangePoints.reduce(
         (acc, curr) => {
             const oldestTime = acc?.points[0]?.changeValues.openTime ?? Infinity;
             const currTime = curr?.points[0]?.changeValues.openTime ?? Infinity;
             return currTime < oldestTime ? curr : acc;
         },
-        assetsPoints[0]
+        assetsChangePoints[0]
     );
 };

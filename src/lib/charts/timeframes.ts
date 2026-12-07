@@ -1,6 +1,6 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
 import { IntervalKey } from "../api/fetch-klines";
-import { AssetPoints } from "../assets/assets-calculations";
+import { AssetChangePoints } from "../assets/assets-calculations";
 import { formatDate } from "../format";
 import { findClosestPoint } from "../math/point";
 
@@ -45,12 +45,23 @@ export const timeframesConfigMap: TimeframesConfigMap = {
     'ALL': { interval: '1M', limit: 1000 },
 };
 
+export const timeframesCanvasMap: TimeframesCanvasMap = {
+    '1D': { interval: '5m', limit: 288, tickFormat: 'H', tickStep: 6 },
+    '1W': { interval: '30m', limit: 336, tickFormat: 'D', tickStep: 2 },
+    '1M': { interval: '2h', limit: 360, tickFormat: 'W', tickStep: 1 },
+    '3M': { interval: '8h', limit: 270, tickFormat: 'W', tickStep: 3 },
+    '6M': { interval: '12h', limit: 360, tickFormat: 'M', tickStep: 2 },
+    '1Y': { interval: '1d', limit: 365, tickFormat: 'M', tickStep: 3 },
+    '5Y': { interval: '1w', limit: 260, tickFormat: 'Y', tickStep: 1 },
+    'ALL': { interval: '1M', limit: 1000, tickFormat: 'Y', tickStep: 2 },
+};
+
 type GetTimeframeTicksParams = {
-    oldestAsset: AssetPoints;
+    oldestAsset: AssetChangePoints;
     timeframeKey: TimeframeKey;
     timeRange: TimeRange;
     canvasRect: CanvasRect;
-    TimeframesCanvasMap: TimeframesCanvasMap;
+    timeframesCanvasMap: TimeframesCanvasMap;
 };
 
 export function getTimeframeTicks({
@@ -58,9 +69,9 @@ export function getTimeframeTicks({
     timeframeKey,
     timeRange,
     canvasRect,
-    TimeframesCanvasMap,
+    timeframesCanvasMap,
 }: GetTimeframeTicksParams): TimeframeTick[] {
-    const { tickFormat, tickStep } = TimeframesCanvasMap[timeframeKey];
+    const { tickFormat, tickStep } = timeframesCanvasMap[timeframeKey];
     const { openTime, closeTime } = timeRange;
     const width = canvasRect.width;
 

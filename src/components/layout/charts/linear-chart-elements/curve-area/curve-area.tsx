@@ -1,4 +1,4 @@
-import { AssetPoints } from "@/lib/assets/assets-calculations";
+import { AssetChangePoints } from "@/lib/assets/assets-calculations";
 import { ColorsMap } from "@/lib/charts/colors";
 import { Point } from "@/lib/math/point";
 import { useCurveHover } from "./hooks/use-curve-hover";
@@ -13,17 +13,17 @@ interface CurveAreaProps {
     curves: Curve[];
     colorsMap: ColorsMap;
     cursorPosition?: Point | null;
-    assetsPoints: AssetPoints[];
+    assetsChangePoints: AssetChangePoints[];
 };
 
 export function CurveArea({
     curves,
     colorsMap,
     cursorPosition,
-    assetsPoints,
+    assetsChangePoints,
 }: CurveAreaProps) {
     const hoveredCurve = useCurveHover(
-        assetsPoints,
+        assetsChangePoints,
         cursorPosition ?? null,
     );
 

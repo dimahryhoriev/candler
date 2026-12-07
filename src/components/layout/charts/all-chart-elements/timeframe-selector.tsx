@@ -1,8 +1,7 @@
-import { TimeframeKey } from "@/lib/charts/timeframes";
-import { ToggleGroup, ToggleGroupItem } from "../../ui/toggle-group";
-import { performanceChartTimeframesCanvasMap } from "./performance-chart";
+import { TimeframeKey, timeframesCanvasMap } from "@/lib/charts/timeframes";
+import { ToggleGroup, ToggleGroupItem } from "../../../ui/toggle-group";
 
-export function PerformanceChartActions({
+export function TimeframeSelector({
     timeframeKey,
     onChange,
 }: {
@@ -22,7 +21,7 @@ export function PerformanceChartActions({
         >
             {
                 Object
-                    .keys(performanceChartTimeframesCanvasMap)
+                    .keys(timeframesCanvasMap)
                     .map(
                         (timeframe) => (
                             <ToggleGroupItem

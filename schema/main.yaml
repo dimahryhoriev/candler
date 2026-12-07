@@ -7,14 +7,17 @@ info:
 components:
   schemas:
     WebsocketSpotTickerResponse:
-      $ref: "./models/spot-ticker.yaml#/WebsocketSpotTickerResponse"
+      $ref: "./models/ticker/spot-ticker.yaml#/WebsocketSpotTickerResponse"
     RestSpotTickerResponse:
-      $ref: "./models/spot-ticker.yaml#/RestSpotTickerResponse"
+      $ref: "./models/ticker/spot-ticker.yaml#/RestSpotTickerResponse"
 
     WebsocketFuturesTickerResponse:
-      $ref: "./models/futures-ticker.yaml#/WebsocketFuturesTickerResponse"
+      $ref: "./models/ticker/futures-ticker.yaml#/WebsocketFuturesTickerResponse"
     RestFuturesTickerResponse:
-      $ref: "./models/futures-ticker.yaml#/RestFuturesTickerResponse"
+      $ref: "./models/ticker/futures-ticker.yaml#/RestFuturesTickerResponse"
+
+    RestSpotKlinesResponse:
+      $ref: "./models/klines.yaml#/RestSpotKlinesResponse"
 
     RestFngResponse:
       $ref: "./models/fng.yaml#/RestFngResponse"
