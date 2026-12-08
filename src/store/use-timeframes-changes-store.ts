@@ -65,8 +65,8 @@ export async function fetchTimeframesChanges(
                     const closeValue = klines[klines.length - 1].closePrice;
                     const changePercent = calculateChangePercent({ openValue, closeValue });
 
-                    if (result[item.symbol]) {
-                        result[item.symbol][key] = changePercent;
+                    if (result[item.key]) {
+                        result[item.key][key] = changePercent;
                     };
                 };
             },

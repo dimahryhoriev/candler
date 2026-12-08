@@ -10,10 +10,10 @@ export function HomeChartsSection() {
             "
         >
             <PerformanceChart
-                assetsType="majors"
+                assetsCategory="majors"
             />
             <PerformanceChart
-                assetsType="altcoins"
+                assetsCategory="altcoins"
             />
         </div>
     )

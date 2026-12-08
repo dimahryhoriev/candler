@@ -1,5 +1,5 @@
 import { SpotAsset } from "@/store/use-spot-tickers-store";
-import { AssetChangePoints } from "./assets-calculations";
+import { KeyedChangePoints } from "../math/change";
 import { AssetCategory, AssetsCategoryOptions, getAssetCategory } from "./assets-categories";
 
 export function filterAssetsByPair(
@@ -34,19 +34,19 @@ export function filterAssetsByCategory(
             if (
                 type.stables === false
                 &&
-                assetCategory === 'stable'
+                assetCategory === 'stables'
             ) return false;
 
             if (
                 type.majors === false
                 &&
-                assetCategory === 'major'
+                assetCategory === 'majors'
             ) return false;
 
             if (
                 type.altcoins === false
                 &&
-                assetCategory === 'altcoin'
+                assetCategory === 'altcoins'
             ) return false;
 
             return true;
@@ -55,7 +55,7 @@ export function filterAssetsByCategory(
 };
 
 export function getOldestAsset(
-    assetsChangePoints: AssetChangePoints[],
+    assetsChangePoints: KeyedChangePoints[],
 ) {
     return assetsChangePoints.reduce(
         (acc, curr) => {

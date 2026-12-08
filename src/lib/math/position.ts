@@ -3,6 +3,12 @@ export type Point = {
     y: number;
 };
 
+export type Rect = {
+    position: Point;
+    width: number;
+    height: number;
+};
+
 export function diffPoints(
     point1: Point,
     point2: Point,

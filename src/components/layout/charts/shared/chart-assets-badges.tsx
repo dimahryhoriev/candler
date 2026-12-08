@@ -1,15 +1,16 @@
 import { ColorsMap } from "@/lib/charts/colors";
-import { formatSymbol } from "@/lib/format";
 
 interface ChartAssetBadgeProps {
-    symbols: string[];
+    values: string[];
     colorsMap: ColorsMap;
     limit: number;
+    formatter?: (value: string) => string;
 };
 
 export function ChartAssetsBadges({
-    symbols,
+    values,
     colorsMap,
+    formatter,
     limit,
 }: ChartAssetBadgeProps) {
     return (
@@ -20,15 +21,14 @@ export function ChartAssetsBadges({
         "
         >
             {
-                symbols.length
+                values.length
                     ? (
-                        symbols.map(
-                            (symbol) => {
-                                const color = colorsMap.get(symbol);
-                                const formattedSymbol = formatSymbol(
-                                    symbol,
-                                    'capitalize'
-                                );
+                        values.map(
+                            (v) => {
+                                const color = colorsMap.get(v);
+                                const formattedSymbol = formatter
+                                    ? formatter(v)
+                                    : v
 
                                 return (
                                     <li

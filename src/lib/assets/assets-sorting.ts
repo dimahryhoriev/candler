@@ -2,7 +2,7 @@ import { FuturesAsset } from "@/store/use-futures-tickers-store";
 import { SpotAsset } from "@/store/use-spot-tickers-store";
 import { AssetsTimeframesChanges, useTimeframesChangesStore } from "@/store/use-timeframes-changes-store";
 import { TimeframeKey } from "../charts/timeframes";
-import { calculateAverageTradeSize } from "./assets-calculations";
+import { calculateArithmeticMean } from "../math/mean";
 import { AssetsCategoryOptions, categoriesPriority, getAssetCategory } from "./assets-categories";
 import { filterAssetsByCategory, filterAssetsByPair } from "./assets-filters";
 
@@ -115,9 +115,9 @@ function getAssetSortValue({
 
         case 'avg-trade-size':
             return 'n' in asset
-                ? calculateAverageTradeSize({
-                    quoteVolume: Number(asset.q),
-                    tradesCount: asset.n
+                ? calculateArithmeticMean({
+                    sum: Number(asset.q),
+                    n: asset.n
                 })
                 : 0
 

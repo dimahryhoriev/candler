@@ -1,8 +1,8 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
 import { IntervalKey } from "../api/fetch-klines";
-import { AssetChangePoints } from "../assets/assets-calculations";
 import { formatDate } from "../format";
-import { findClosestPoint } from "../math/point";
+import { KeyedChangePoints } from "../math/change";
+import { findClosestPoint } from "../math/position";
 
 type TimeRange = {
     openTime: number;
@@ -57,7 +57,7 @@ export const timeframesCanvasMap: TimeframesCanvasMap = {
 };
 
 type GetTimeframeTicksParams = {
-    oldestAsset: AssetChangePoints;
+    oldestAsset: KeyedChangePoints;
     timeframeKey: TimeframeKey;
     timeRange: TimeRange;
     canvasRect: CanvasRect;

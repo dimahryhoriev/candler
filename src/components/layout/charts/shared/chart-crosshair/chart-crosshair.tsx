@@ -1,21 +1,21 @@
 import { ColorsMap } from "@/lib/charts/colors";
 import { ChartAnchor } from "@/lib/charts/snapping";
-import { dateTimeFormatters, formatChange, formatSymbol } from "@/lib/format";
-import { Point } from "@/lib/math/point";
+import { dateTimeFormatters, formatChange } from "@/lib/format";
+import { Point } from "@/lib/math/position";
 
-interface PerformanceChartGuidelineProps {
+interface ChartGuidelineProps {
     linePositionX: number;
     canvasHeight: number;
     anchors: (ChartAnchor | null)[];
     colorsMap: ColorsMap;
 };
 
-export function PerformanceChartGuideline({
+export function ChartGuideline({
     linePositionX,
     canvasHeight,
     anchors,
     colorsMap,
-}: PerformanceChartGuidelineProps) {
+}: ChartGuidelineProps) {
     return (
         <g>
             <line
@@ -33,11 +33,11 @@ export function PerformanceChartGuideline({
                     .map(
                         (a) => (
                             <circle
-                                key={ a.symbol }
+                                key={ a.key }
                                 cx={ linePositionX }
                                 cy={ a.point.position.y }
                                 r={ 4 }
-                                fill={ `var(${colorsMap.get(a.symbol)})` }
+                                fill={ `var(${colorsMap.get(a.key)})` }
                             />
                         )
                     )
@@ -46,17 +46,21 @@ export function PerformanceChartGuideline({
     )
 };
 
-interface PerformanceChartTooltipProps {
+interface ChartTooltipProps {
     anchors: ChartAnchor[];
     crosshairPosition: Point;
     colorsMap: ColorsMap;
+    changeFormatter?: (value: number) => string;
+    symbolFormatter?: (value: string) => string;
 };
 
-export function PerformanceChartTooltip({
+export function ChartTooltip({
     anchors,
     crosshairPosition,
     colorsMap,
-}: PerformanceChartTooltipProps) {
+    changeFormatter = formatChange,
+    symbolFormatter,
+}: ChartTooltipProps) {
     const anchorTimeMs = crosshairPosition.x === 0
         ? anchors[0].point.changeValues.openTime
         : anchors[0].point.changeValues.closeTime
@@ -85,15 +89,15 @@ export function PerformanceChartTooltip({
                 {
                     anchors.map(
                         (a) => {
-                            const symbol = formatSymbol(a.symbol, 'capitalize');
-                            const change = formatChange(a.point.changeValues.change);
+                            const symbol = symbolFormatter ? symbolFormatter(a.key) : a.key;
+                            const change = changeFormatter(a.point.changeValues.value);
 
                             return (
                                 <div
-                                    key={ a.symbol }
+                                    key={ a.key }
                                     className="
                                     flex gap-6 text-white text-xs font-semibold
-                                    items-center justify-between
+                                    items-center justify-between whitespace-nowrap
                                 "
                                 >
                                     <div
@@ -104,7 +108,7 @@ export function PerformanceChartTooltip({
                                             w-2 h-2 rounded-full
                                         "
                                             style={ {
-                                                backgroundColor: `var(${colorsMap.get(a.symbol)})`
+                                                backgroundColor: `var(${colorsMap.get(a.key)})`
                                             } }
                                         />
                                         <span>

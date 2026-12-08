@@ -1,4 +1,5 @@
 import { ApiSchemas } from "@/api";
+import { KeyedKlines } from "../klines/klines-calculations";
 
 const REST_BASE_URL =
     process.env.NEXT_PUBLIC_BINANCE_SPOT_REST_URL
@@ -38,10 +39,10 @@ export async function fetchKlines({
     symbols,
     interval,
     limit,
-}: UseKlinesParams): Promise<AssetKlines[]> {
+}: UseKlinesParams): Promise<KeyedKlines[]> {
     const responses = await Promise.allSettled(
         symbols.map(
-            async (symbol): Promise<AssetKlines> => {
+            async (symbol): Promise<KeyedKlines> => {
                 const payload = new URLSearchParams({
                     symbol,
                     interval,
@@ -67,7 +68,7 @@ export async function fetchKlines({
                 );
 
                 return {
-                    symbol,
+                    key: symbol,
                     klines,
                 };
             },
@@ -77,7 +78,7 @@ export async function fetchKlines({
     return (
         responses
             .filter(
-                (r): r is PromiseFulfilledResult<AssetKlines> => (
+                (r): r is PromiseFulfilledResult<KeyedKlines> => (
                     r.status === 'fulfilled'
                 )
             )

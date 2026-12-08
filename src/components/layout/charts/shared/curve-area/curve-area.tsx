@@ -1,10 +1,10 @@
-import { AssetChangePoints } from "@/lib/assets/assets-calculations";
 import { ColorsMap } from "@/lib/charts/colors";
-import { Point } from "@/lib/math/point";
-import { useCurveHover } from "./hooks/use-curve-hover";
+import { KeyedChangePoints } from "@/lib/math/change";
+import { Point } from "@/lib/math/position";
+import { useCurveHover } from "./use-curve-hover";
 
 export interface Curve {
-    symbol: string;
+    key: string;
     line: string;
     fill: string;
 };
@@ -13,27 +13,27 @@ interface CurveAreaProps {
     curves: Curve[];
     colorsMap: ColorsMap;
     cursorPosition?: Point | null;
-    assetsChangePoints: AssetChangePoints[];
+    keyedChangePoints: KeyedChangePoints[];
 };
 
 export function CurveArea({
     curves,
     colorsMap,
     cursorPosition,
-    assetsChangePoints,
+    keyedChangePoints,
 }: CurveAreaProps) {
     const hoveredCurve = useCurveHover(
-        assetsChangePoints,
+        keyedChangePoints,
         cursorPosition ?? null,
     );
 
     return (
         curves.map((curve) => {
-            const isHovered = !(hoveredCurve && curve.symbol !== hoveredCurve);
+            const isHovered = !(hoveredCurve && curve.key !== hoveredCurve);
 
             return (
                 <g
-                    key={ curve.symbol }
+                    key={ curve.key }
                     opacity={
                         isHovered
                             ? 100
@@ -47,7 +47,7 @@ export function CurveArea({
                 >
                     <path
                         d={ curve.fill }
-                        fill={ `var(${colorsMap.get(curve.symbol)}-secondary)` }
+                        fill={ `var(${colorsMap.get(curve.key)}-secondary)` }
                         opacity={ 0.85 }
                         style={ {
                             pointerEvents: 'none',
@@ -56,7 +56,7 @@ export function CurveArea({
                     <path
                         d={ curve.line }
                         fill="none"
-                        stroke={ `var(${colorsMap.get(curve.symbol)})` }
+                        stroke={ `var(${colorsMap.get(curve.key)})` }
                         strokeWidth={ 1.8 }
                     />
                 </g>

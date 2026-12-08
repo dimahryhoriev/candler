@@ -1,11 +1,11 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
-import { AssetChangePoints } from "@/lib/assets/assets-calculations";
 import { getOldestAsset } from "@/lib/assets/assets-filters";
 import { getTimeframeTicks, TimeframeKey, TimeframesCanvasMap } from "@/lib/charts/timeframes";
+import { KeyedChangePoints } from "@/lib/math/change";
 import { useLayoutEffect, useMemo, useRef } from "react";
 
 type TimeframeTicksParams = {
-    assetsChangePoints: AssetChangePoints[];
+    keyedChangePoints: KeyedChangePoints[];
     timeframeKey: TimeframeKey;
     canvasRect?: CanvasRect;
     isLoading: boolean;
@@ -13,14 +13,14 @@ type TimeframeTicksParams = {
 };
 
 export function TimeframeTicks({
-    assetsChangePoints,
+    keyedChangePoints,
     timeframeKey,
     canvasRect,
     isLoading,
     timeframesCanvasMap,
 }: TimeframeTicksParams) {
     const timeframeTicksRef = useRef<(HTMLSpanElement | null)[]>([]);
-    const oldestAsset = getOldestAsset(assetsChangePoints);
+    const oldestAsset = getOldestAsset(keyedChangePoints);
 
     const timeframeOpenTime = !isLoading
         ? oldestAsset.points[0].changeValues.openTime

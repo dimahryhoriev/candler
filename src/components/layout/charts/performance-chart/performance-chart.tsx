@@ -2,37 +2,42 @@
 
 import { useSpotAssets } from "@/hooks/assets/use-spot-assets";
 import { fetchKlines } from "@/lib/api/fetch-klines";
+import { AssetCategory } from "@/lib/assets/assets-categories";
 import { getAssetsSymbols } from "@/lib/assets/assets-unpackers";
 import { ColorsMap, createColorsMap } from "@/lib/charts/colors";
 import { TimeframeKey, timeframesCanvasMap } from "@/lib/charts/timeframes";
+import { formatSymbol } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ChartAssetsBadges } from "../all-chart-elements/chart-assets-badges";
-import { LinearChartLayout } from "../linear-chart-elements/linear-chart-layout";
+import { ChartAssetsBadges } from "../shared/chart-assets-badges";
+import { LinearChartLayout } from "../shared/linear-chart-layout";
 import { PerformanceChartViewport } from "./performance-chart-viewport";
 
 interface PerformanceChartProps {
-    assetsType: 'majors' | 'altcoins';
+    assetsCategory: Exclude<AssetCategory, 'stables'>;
 };
 
 export function PerformanceChart({
-    assetsType,
+    assetsCategory,
 }: PerformanceChartProps) {
     const [timeframeKey, setTimeframeKey] = useState<TimeframeKey>('1M');
+    const title = assetsCategory === 'majors'
+        ? 'Majors Performance'
+        : 'Altcoins Performance'
 
     const {
         interval,
         limit: timeframesLimit,
     } = timeframesCanvasMap[timeframeKey];
 
-    const assetsLimit = assetsType === 'majors' ? 2 : 6;
+    const assetsLimit = assetsCategory === 'majors' ? 2 : 6;
 
     const { assets } = useSpotAssets({
         limit: assetsLimit,
         categoryOptions: {
             stables: false,
-            majors: assetsType === 'majors',
-            altcoins: assetsType === 'altcoins',
+            majors: assetsCategory === 'majors',
+            altcoins: assetsCategory === 'altcoins',
         },
     });
 
@@ -67,11 +72,7 @@ export function PerformanceChart({
         <LinearChartLayout
             timeframeKey={ timeframeKey }
             onTimeframeChange={ setTimeframeKey }
-            title={
-                assetsType === 'majors'
-                    ? 'Majors Performance'
-                    : 'Altcoins Performance'
-            }
+            title={ title }
             viewport={
                 <PerformanceChartViewport
                     assetsKlines={ klines }
@@ -82,8 +83,11 @@ export function PerformanceChart({
             }
             legend={
                 <ChartAssetsBadges
-                    symbols={ symbols }
+                    values={ symbols }
                     colorsMap={ colorsMap }
+                    formatter={ (symbol) => formatSymbol({
+                        symbol, letterCase: 'capitalize',
+                    }) }
                     limit={ assetsLimit }
                 />
             }

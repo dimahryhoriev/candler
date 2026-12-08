@@ -1,9 +1,10 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
+import { Point } from "./position";
 
 export type Change = {
+    value: number;
     openTime: number;
     closeTime: number;
-    change: number;
 };
 
 export type ChangeLimits = {
@@ -14,10 +15,27 @@ export type ChangeLimits = {
 };
 
 export type ChangeBounds = {
-    time: { min: number, max: number };
-    change: { min: number, max: number };
-    size: { width: number, height: number };
+    time: { min: number; max: number };
+    change: { min: number; max: number };
+    size: { width: number; height: number };
 };
+
+export type KeyedChanges = {
+    key: string;
+    changes: Change[];
+};
+
+export type ChangePoint = {
+    position: Point;
+    changeValues: Change;
+}
+
+export type KeyedChangePoints = {
+    key: string;
+    points: ChangePoint[];
+};
+
+export type ChangeArea = Record<string, number>;
 
 export function calculateChangePercent({
     openValue,
@@ -88,8 +106,8 @@ export function getChangeLimits(
     for (const c of changes) {
         if (c.openTime < minTime) minTime = c.openTime;
         if (c.closeTime > maxTime) maxTime = c.closeTime;
-        if (c.change < minChange) minChange = c.change;
-        if (c.change > maxChange) maxChange = c.change;
+        if (c.value < minChange) minChange = c.value;
+        if (c.value > maxChange) maxChange = c.value;
     };
 
     return {
@@ -100,10 +118,15 @@ export function getChangeLimits(
     };
 };
 
-export function getChangeBounds(
-    changes: Change[],
-    canvasRect?: CanvasRect,
-) {
+interface GetChangeBoundsParams {
+    changes: Change[];
+    canvasRect?: CanvasRect;
+};
+
+export function getChangeBounds({
+    changes,
+    canvasRect
+}: GetChangeBoundsParams) {
     const {
         minTime,
         maxTime,
@@ -117,3 +140,84 @@ export function getChangeBounds(
         size: { width: canvasRect?.width ?? 0, height: canvasRect?.height ?? 0 },
     }
 }
+
+export function getLastChangePoints(
+    keyedChangePoints: KeyedChangePoints[],
+) {
+    return keyedChangePoints.map((item) => ({
+        key: item.key,
+        point: item.points[item.points.length - 1],
+    }));
+};
+
+interface ScaleKeyedChangesToPointsParams {
+    keyedChanges: KeyedChanges[],
+    changeBounds: ChangeBounds,
+};
+
+export function scaleKeyedChangesToPoints({
+    keyedChanges,
+    changeBounds,
+}: ScaleKeyedChangesToPointsParams): KeyedChangePoints[] {
+    const areas = scaleKeyedChangesToArea(
+        keyedChanges,
+        changeBounds,
+    );
+
+    return (
+        keyedChanges
+            .sort((a, b) => {
+                const maxA = areas[a.key];
+                const maxB = areas[b.key];
+                return maxB - maxA;
+            })
+            .map((item) => {
+                const key = item.key;
+                const points = item.changes.map((c, index) => {
+                    const position = scaleChangeToPoint({
+                        changeBounds,
+                        currChange: c.value,
+                        currTime: index === 0
+                            ? c.openTime
+                            : c.closeTime,
+                    });
+
+                    return {
+                        position,
+                        changeValues: c,
+                    }
+                });
+
+                return {
+                    key,
+                    points,
+                };
+            })
+    );
+};
+
+export function scaleKeyedChangesToArea(
+    keyedChanges: KeyedChanges[],
+    changeBounds: ChangeBounds,
+): ChangeArea {
+    const min = changeBounds.change.min;
+
+    return (
+        Object.fromEntries(
+            keyedChanges.map(
+                (item) => {
+                    const key = item.key;
+                    const area = item.changes.reduce(
+                        (acc, curr) => acc + (curr.value - min),
+                        0,
+                    );
+
+                    return [
+                        key,
+                        area,
+                    ];
+                },
+            )
+        )
+    );
+};

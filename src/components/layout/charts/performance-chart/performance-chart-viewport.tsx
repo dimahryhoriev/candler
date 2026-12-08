@@ -1,25 +1,23 @@
 import { ChartBadge } from "@/components/ui/chart/chart-badge";
 import { ChartPointMarker } from "@/components/ui/chart/chart-point-marker";
 import { useCanvasRect } from "@/hooks/use-canvas-rect";
-import { AssetKlines } from "@/lib/api/fetch-klines";
-import { calculateAssetsChanges, scaleAssetsChangesToPoints } from "@/lib/assets/assets-calculations";
-import { getLastAssetsPoints } from "@/lib/assets/assets-unpackers";
 import { ColorsMap } from "@/lib/charts/colors";
-import { buildAssetsCurves } from "@/lib/charts/curves";
+import { buildCurvesFromPoints } from "@/lib/charts/curves";
 import { snapChartCrosshair } from "@/lib/charts/snapping";
 import { TimeframeKey, timeframesCanvasMap } from "@/lib/charts/timeframes";
-import { formatChange } from "@/lib/format";
-import { calculateChangeSteps, getChangeBounds } from "@/lib/math/change";
-import { findHighestCanvasPoint } from "@/lib/math/point";
+import { formatChange, formatSymbol } from "@/lib/format";
+import { calculateKlinesChanges, KeyedKlines } from "@/lib/klines/klines-calculations";
+import { calculateChangeSteps, Change, ChangeBounds, getChangeBounds, getLastChangePoints, KeyedChanges, scaleKeyedChangesToPoints } from "@/lib/math/change";
+import { findHighestCanvasPoint } from "@/lib/math/position";
 import { ChangeStepsList } from "../../change-steps-list";
-import { TimeframeTicks } from "../../timeframe-ticks";
-import { CurveArea } from "../linear-chart-elements/curve-area/curve-area";
-import { useChartCrosshair } from "./hooks/use-chart-crosshair";
-import { PerformanceChartGuideline, PerformanceChartTooltip } from "./performance-chart-crosshair";
-import { PerformanceChartStartline } from "./performance-chart-startline";
+import { ChartGuideline, ChartTooltip } from "../shared/chart-crosshair/chart-crosshair";
+import { useChartCrosshair } from "../shared/chart-crosshair/use-chart-crosshair";
+import { ChartDefaultStartline } from "../shared/chart-default-startline";
+import { CurveArea } from "../shared/curve-area/curve-area";
+import { TimeframeTicks } from "../shared/timeframe-ticks";
 
 interface PerformanceChartViewportProps {
-    assetsKlines: AssetKlines[];
+    assetsKlines: KeyedKlines[];
     colorsMap: ColorsMap;
     timeframeKey: TimeframeKey;
     isLoading: boolean;
@@ -41,16 +39,19 @@ export function PerformanceChartViewport({
         onPointerLeave,
     } = useChartCrosshair();
 
-    const assetsChanges = calculateAssetsChanges(assetsKlines);
-    const changesValues = assetsChanges.flatMap(a => a.changes);
-    const changeBounds = getChangeBounds(changesValues, canvasRect);
+    const assetsChanges: KeyedChanges[] = calculateKlinesChanges(assetsKlines);
+    const changesValues: Change[] = assetsChanges.flatMap(a => a.changes);
+    const changeBounds: ChangeBounds = getChangeBounds({
+        changes: changesValues,
+        canvasRect,
+    });
 
-    const assetsChangePoints = scaleAssetsChangesToPoints(
-        assetsChanges,
+    const assetsChangePoints = scaleKeyedChangesToPoints({
+        keyedChanges: assetsChanges,
         changeBounds,
-    );
+    });
 
-    const lastPoints = getLastAssetsPoints(assetsChangePoints);
+    const lastPoints = getLastChangePoints(assetsChangePoints);
 
     const highestPosition = findHighestCanvasPoint(
         lastPoints.map(p => p.point.position)
@@ -66,8 +67,8 @@ export function PerformanceChartViewport({
         : null
 
     const curves = (canvasRect && changesValues.length)
-        ? buildAssetsCurves({
-            assetsChangePoints,
+        ? buildCurvesFromPoints({
+            keyedChangePoints: assetsChangePoints,
             canvasRect,
         })
         : []
@@ -103,11 +104,11 @@ export function PerformanceChartViewport({
                                         curves={ curves }
                                         colorsMap={ colorsMap }
                                         cursorPosition={ crosshairPoint }
-                                        assetsChangePoints={ assetsChangePoints }
+                                        keyedChangePoints={ assetsChangePoints }
                                     />
                                 )
                                 : (
-                                    <PerformanceChartStartline
+                                    <ChartDefaultStartline
                                         canvasRect={ canvasRect }
                                     />
                                 )
@@ -115,7 +116,7 @@ export function PerformanceChartViewport({
                         {
                             snappedCrosshair && canvasRect
                                 ? (
-                                    <PerformanceChartGuideline
+                                    <ChartGuideline
                                         linePositionX={ snappedCrosshair?.positionX }
                                         canvasHeight={ canvasRect.height }
                                         colorsMap={ colorsMap }
@@ -126,11 +127,11 @@ export function PerformanceChartViewport({
                         }
                         {
                             lastPoints.map((p) => {
-                                const color = colorsMap.get(p.symbol);
+                                const color = colorsMap.get(p.key);
 
-                                return p.symbol && (
+                                return p.key && (
                                     <ChartPointMarker
-                                        key={ p.symbol }
+                                        key={ p.key }
                                         position={ p.point.position }
                                         color={
                                             color
@@ -145,9 +146,9 @@ export function PerformanceChartViewport({
                     {
                         highestLastPoint && <ChartBadge
                             position={ highestLastPoint.point.position }
-                            backgroundColor={ `var(${colorsMap.get(highestLastPoint.symbol)})` }
+                            backgroundColor={ `var(${colorsMap.get(highestLastPoint.key)})` }
                             value={ formatChange(
-                                Number(highestLastPoint.point.changeValues.change)
+                                Number(highestLastPoint.point.changeValues.value)
                             ) }
                         />
                     }
@@ -160,7 +161,7 @@ export function PerformanceChartViewport({
                 }
             </div>
             <TimeframeTicks
-                assetsChangePoints={ assetsChangePoints }
+                keyedChangePoints={ assetsChangePoints }
                 timeframeKey={ timeframeKey }
                 canvasRect={ canvasRect }
                 isLoading={ !hasData }
@@ -169,9 +170,12 @@ export function PerformanceChartViewport({
             {
                 snappedCrosshair && crosshairPoint
                     ? (
-                        <PerformanceChartTooltip
+                        <ChartTooltip
                             anchors={ snappedCrosshair?.anchors }
                             colorsMap={ colorsMap }
+                            symbolFormatter={ (symbol) => formatSymbol({
+                                symbol, letterCase: 'capitalize',
+                            }) }
                             crosshairPosition={
                                 {
                                     x: snappedCrosshair?.positionX,

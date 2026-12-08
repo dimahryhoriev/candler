@@ -1,4 +1,4 @@
-import { Point } from "@/lib/math/point";
+import { Point } from "@/lib/math/position";
 import { cn } from "@/lib/utils";
 
 interface ChartBadgeProps {

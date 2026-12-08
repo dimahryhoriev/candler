@@ -1,18 +1,22 @@
 import { formatChange, formatNumber } from "@/lib/format";
 
+interface ChangeStepsListProps {
+    changeSteps: number[];
+    isLoading: boolean;
+    formatter?: (value: number) => string;
+};
+
 export function ChangeStepsList({
     changeSteps,
     isLoading,
-}: {
-    changeSteps: number[];
-    isLoading: boolean;
-}) {
+    formatter = formatChange,
+}: ChangeStepsListProps) {
     return (
         <div
             className="
-                        flex flex-col gap-8
-                        h-full w-fit
-                    "
+                flex flex-col gap-8 h-full
+                w-fit whitespace-nowrap
+            "
         >
             {
                 !isLoading
@@ -23,9 +27,7 @@ export function ChangeStepsList({
                                     className="text-xs"
                                     key={ `${index}` }
                                 >
-                                    {
-                                        formatChange(change)
-                                    }
+                                    { formatter(change) }
                                 </span>
                             )
                         )
@@ -38,7 +40,7 @@ export function ChangeStepsList({
                                 key={ `${index}` }
                             >
                                 {
-                                    formatChange(Number(formatNumber({ value: '0' })))
+                                    formatter(Number(formatNumber({ value: '0' })))
                                 }
                             </span>
                         )
