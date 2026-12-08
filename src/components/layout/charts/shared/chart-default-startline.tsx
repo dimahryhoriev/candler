@@ -1,6 +1,6 @@
 import { CanvasRect } from "@/hooks/use-canvas-rect";
 
-export function PerformanceChartStartline({
+export function ChartDefaultStartline({
     canvasRect,
 }: {
     canvasRect?: CanvasRect;

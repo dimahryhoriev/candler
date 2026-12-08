@@ -1,7 +1,7 @@
-import { calculateAverageTradeSize } from "@/lib/assets/assets-calculations";
 import { AssetSortOptions, SortOrder } from "@/lib/assets/assets-sorting";
 import { TimeframeKey } from "@/lib/charts/timeframes";
 import { calculateChangePercent } from "@/lib/math/change";
+import { calculateArithmeticMean } from "@/lib/math/mean";
 import { useFuturesTickersStore } from "@/store/use-futures-tickers-store";
 import { useSpotTickersStore } from "@/store/use-spot-tickers-store";
 import { CoinsTableMarket, CoinsTableTab } from "./coins-table";
@@ -35,9 +35,9 @@ export const markets = {
             s => s.tickers[symbol].n
         ),
         useAverageTradeSize: (symbol: string) => useFuturesTickersStore(
-            s => calculateAverageTradeSize({
-                quoteVolume: Number(s.tickers[symbol].q),
-                tradesCount: s.tickers[symbol].n
+            s => calculateArithmeticMean({
+                sum: Number(s.tickers[symbol].q),
+                n: s.tickers[symbol].n
             })
         ),
     },
@@ -61,9 +61,9 @@ export const markets = {
             s => s.tickers[symbol].n
         ),
         useAverageTradeSize: (symbol: string) => useFuturesTickersStore(
-            s => calculateAverageTradeSize({
-                quoteVolume: Number(s.tickers[symbol].q),
-                tradesCount: s.tickers[symbol].n
+            s => calculateArithmeticMean({
+                sum: Number(s.tickers[symbol].q),
+                n: s.tickers[symbol].n
             })
         ),
     },

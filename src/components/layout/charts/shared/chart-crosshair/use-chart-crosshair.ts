@@ -1,4 +1,4 @@
-import { Point } from "@/lib/math/point";
+import { Point } from "@/lib/math/position";
 import { useCallback, useLayoutEffect, useState } from "react";
 
 export function useChartCrosshair() {

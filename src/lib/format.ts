@@ -1,6 +1,7 @@
 import { TimeframeTickFormat } from "./charts/timeframes";
 
 type DateTimeFormat = TimeframeTickFormat | 'DMY';
+type LetterCase = 'upper' | 'lower' | 'capitalize';
 
 export const dateTimeFormatters: Record<DateTimeFormat, Intl.DateTimeFormat> = {
     H: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }),
@@ -83,10 +84,15 @@ export function formatChange(
     );
 };
 
-export function formatSymbol(
+interface FormatSymbolProps {
     symbol: string,
-    letterCase: 'upper' | 'lower' | 'capitalize',
-) {
+    letterCase: LetterCase,
+};
+
+export function formatSymbol({
+    symbol,
+    letterCase
+}: FormatSymbolProps) {
     const formattedSymbol = `${symbol.slice(0, -4)}`;
 
     switch (letterCase) {

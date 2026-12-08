@@ -20,10 +20,10 @@ export function AssetIcon({
     const [hasError, setHasError] = useState<boolean>(false);
 
     const formattedSymbol = symbol
-        ? formatSymbol(
+        ? formatSymbol({
             symbol,
-            'upper'
-        )
+            letterCase: 'upper',
+        })
         : '';
 
     const sizeClass = (

@@ -2,7 +2,7 @@
 
 import { FngItemsList } from "@/lib/api/fetch-fng";
 import { capitalizeString } from "@/lib/format";
-import { scaleAngleToPoint } from "@/lib/math/point";
+import { scaleAngleToPoint } from "@/lib/math/position";
 import { FngLines } from "./fng-cards";
 import { getFngStatus } from "./get-fng-status";
 

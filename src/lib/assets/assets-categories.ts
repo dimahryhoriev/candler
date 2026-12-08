@@ -1,13 +1,13 @@
 import { formatSymbol } from "../format";
 
-export type AssetCategory = 'stable' | 'major' | 'altcoin';
+export type AssetCategory = 'stables' | 'majors' | 'altcoins';
 
 type CategoriesPriorityRecord = Record<AssetCategory, number>;
 
 export const categoriesPriority = {
-    major: 1,
-    altcoin: 2,
-    stable: 3,
+    majors: 1,
+    altcoins: 2,
+    stables: 3,
 } as const satisfies CategoriesPriorityRecord;
 
 export interface AssetsCategoryOptions {
@@ -19,10 +19,10 @@ export interface AssetsCategoryOptions {
 export function getAssetCategory(
     symbol: string,
 ) {
-    const formattedSymbol = formatSymbol(
+    const formattedSymbol = formatSymbol({
         symbol,
-        'upper',
-    );
+        letterCase: 'upper',
+    });
 
     const isStable = (
         /^USD|USD$/i.test(formattedSymbol)
@@ -32,9 +32,9 @@ export function getAssetCategory(
         /^(EUR|GBP|TRY|BRL)|(EUR|GBP|TRY|BRL)$/i.test(formattedSymbol)
     );
 
-    if (isStable) return 'stable';
-    if (majors.has(formattedSymbol)) return 'major';
-    return 'altcoin';
+    if (isStable) return 'stables';
+    if (majors.has(formattedSymbol)) return 'majors';
+    return 'altcoins';
 };
 
 export const majors = new Set([

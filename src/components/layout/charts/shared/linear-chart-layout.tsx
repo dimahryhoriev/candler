@@ -1,5 +1,5 @@
 import { TimeframeKey } from "@/lib/charts/timeframes";
-import { TimeframeSelector } from "../all-chart-elements/timeframe-selector";
+import { TimeframeSelector } from "./timeframe-selector";
 
 interface LinearChartLayoutProps {
     title: string;
