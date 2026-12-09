@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/api/supabase/session/sign-out/sign-out";
+import Link from "next/link";
 
 export function ProfileDropdownMenu({
     displayName,
@@ -30,15 +31,18 @@ export function ProfileDropdownMenu({
                         flex items-center gap-1 px-3 py-2 cursor-pointer
                         transition-colors duration-200
                     "
+                    asChild
                 >
-                    <Avatar className="size-10">
-                        <AvatarFallback className="text-lg font-medium !text-muted-foreground">
-                            { displayName[0] }
-                        </AvatarFallback>
-                    </Avatar>
-                    <DropdownMenuLabel className="text-sm text-black font-normal">
-                        { displayName }
-                    </DropdownMenuLabel>
+                    <Link href="/profile">
+                        <Avatar className="size-10">
+                            <AvatarFallback className="text-lg font-medium !text-muted-foreground">
+                                { displayName[0] }
+                            </AvatarFallback>
+                        </Avatar>
+                        <DropdownMenuLabel className="text-sm text-black font-normal">
+                            { displayName }
+                        </DropdownMenuLabel>
+                    </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="mx-[3px]" />
                 <form
