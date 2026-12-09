@@ -32,7 +32,7 @@ export function CoinsTableAssetCell({
                 >
                     {
                         symbol
-                            ? formatSymbol(symbol, 'upper')
+                            ? formatSymbol({ symbol, letterCase: 'upper' })
                             : '--'
                     }
                 </div>

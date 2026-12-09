@@ -93,6 +93,8 @@ export function formatSymbol({
     symbol,
     letterCase
 }: FormatSymbolProps) {
+    if (!symbol) return '--';
+
     const formattedSymbol = `${symbol.slice(0, -4)}`;
 
     switch (letterCase) {
