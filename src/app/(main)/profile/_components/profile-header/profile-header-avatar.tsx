@@ -13,7 +13,11 @@ export function ProfileHeaderAvatar({
     const isOnline = useOnlineStatus();
 
     return (
-        <Avatar size="6xl">
+        <Avatar
+            size="6xl"
+            isUpdatable={ true }
+            className="cursor-pointer"
+        >
             <AvatarBadge
                 className={ isOnline
                     ? 'bg-emerald-500'
@@ -24,5 +28,5 @@ export function ProfileHeaderAvatar({
                 { displayName[0] }
             </AvatarFallback>
         </Avatar>
-    )
-}
+    );
+};
