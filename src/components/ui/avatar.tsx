@@ -1,8 +1,12 @@
 "use client"
 
+import { getAvatarUrl } from "@/lib/api/supabase/session/user/get-avatar-url"
+import { uploadAvatar } from "@/lib/api/supabase/session/user/upload-avatar"
 import { cn } from "cn"
+import { Pencil } from "lucide-react"
 import { Avatar as AvatarPrimitive } from "radix-ui"
 import * as React from "react"
+import { useEffect, useRef, useState } from "react"
 
 type AvatarSize =
     | "sm"
@@ -27,25 +31,96 @@ const avatarSizeClasses: Record<AvatarSize, string> = {
     "6xl": "size-[167px]",
 }
 
+interface AvatarProps
+    extends React.ComponentProps<typeof AvatarPrimitive.Root> {
+    size?: AvatarSize;
+    isUpdatable?: boolean;
+};
+
 function Avatar({
     className,
     size = "default",
+    isUpdatable = false,
+    children,
     ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Root> & {
-    size?: AvatarSize
-}) {
+}: AvatarProps) {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const uploadedRef = useRef(false);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        getAvatarUrl().then((url) => {
+            if (!cancelled && url && !uploadedRef.current) {
+                setImageSrc(url);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const handleClick = () => {
+        if (!isUpdatable) return;
+        inputRef.current?.click();
+    };
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+
+        uploadedRef.current = true;
+        const { avatarUrl } = await uploadAvatar(file);
+        setImageSrc(`${avatarUrl}?v=${Date.now()}`);
+    };
+
     return (
-        <AvatarPrimitive.Root
-            data-slot="avatar"
-            data-size={ size }
-            className={ cn(
-                "group/avatar relative flex shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten",
-                avatarSizeClasses[size],
-                className
+        <div className="relative inline-flex shrink-0">
+            <button
+                type="button"
+                disabled={ !isUpdatable }
+                onClick={ handleClick }
+                data-slot="avatar"
+                data-size={ size }
+                className={ cn(
+                    "group/avatar relative flex shrink-0 rounded-full select-none disabled:cursor-default",
+                    avatarSizeClasses[size],
+                    className
+                ) }
+            >
+                <AvatarPrimitive.Root
+                    data-size={ size }
+                    className="
+                        relative flex size-full shrink-0 rounded-full after:pointer-events-none
+                        after:absolute after:inset-0 after:rounded-full after:border after:border-border
+                        after:mix-blend-darken dark:after:mix-blend-lighten
+                    "
+                    { ...props }
+                >
+                    { imageSrc && <AvatarImage src={ imageSrc } /> }
+                    { children }
+                </AvatarPrimitive.Root>
+                { isUpdatable && (
+                    <AvatarUpdateOverlay>
+                        <Pencil />
+                    </AvatarUpdateOverlay>
+                ) }
+            </button>
+
+            { isUpdatable && (
+                <input
+                    ref={ inputRef }
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={ handleFileChange }
+                    className="hidden"
+                />
             ) }
-            { ...props }
-        />
-    )
+        </div>
+    );
 }
 
 function AvatarImage({
@@ -109,6 +184,35 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
         />
     )
 }
+
+function AvatarUpdateOverlay({
+    className,
+    children,
+    ...props
+}: React.ComponentProps<'div'>) {
+    return (
+        <span
+            data-slot="avatar-update-overlay"
+            aria-hidden="true"
+            className={ cn(
+                "pointer-events-none absolute inset-0 z-5 flex items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition-opacity duration-150 group-hover/avatar:opacity-100",
+                "[&>svg]:size-4 [&>svg]:scale-90 [&>svg]:transition-transform [&>svg]:duration-150 group-hover/avatar:[&>svg]:scale-100",
+                "group-data-[size=sm]/avatar:[&>svg]:size-3",
+                "group-data-[size=lg]/avatar:[&>svg]:size-5",
+                "group-data-[size=xl]/avatar:[&>svg]:size-5",
+                "group-data-[size=2xl]/avatar:[&>svg]:size-6",
+                "group-data-[size=3xl]/avatar:[&>svg]:size-7",
+                "group-data-[size=4xl]/avatar:[&>svg]:size-8",
+                "group-data-[size=5xl]/avatar:[&>svg]:size-9",
+                "group-data-[size=6xl]/avatar:[&>svg]:size-12",
+                className
+            ) }
+            { ...props }
+        >
+            { children }
+        </span>
+    );
+};
 
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     return (
