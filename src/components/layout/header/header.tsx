@@ -23,7 +23,7 @@ export function Header() {
                 <Suspense
                     fallback={
                         <Skeleton
-                            className="w-32 h-9"
+                            className="w-32 h-11"
                         />
                     }
                 >

@@ -1,12 +1,11 @@
 "use client"
 
-import { getAvatarUrl } from "@/lib/api/supabase/session/user/get-avatar-url"
 import { uploadAvatar } from "@/lib/api/supabase/session/user/upload-avatar"
 import { cn } from "cn"
 import { Pencil } from "lucide-react"
 import { Avatar as AvatarPrimitive } from "radix-ui"
 import * as React from "react"
-import { useEffect, useRef, useState } from "react"
+import { useRef } from "react"
 
 type AvatarSize =
     | "sm"
@@ -31,8 +30,12 @@ const avatarSizeClasses: Record<AvatarSize, string> = {
     "6xl": "size-[167px]",
 }
 
+type AvatarUrl = string | null;
+
 interface AvatarProps
     extends React.ComponentProps<typeof AvatarPrimitive.Root> {
+    url: AvatarUrl;
+    onUrlChange: (url: AvatarUrl) => void;
     size?: AvatarSize;
     isUpdatable?: boolean;
 };
@@ -41,44 +44,20 @@ function Avatar({
     className,
     size = "default",
     isUpdatable = false,
+    url,
+    onUrlChange,
     children,
     ...props
 }: AvatarProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
-    const uploadedRef = useRef(false);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        getAvatarUrl().then((url) => {
-            if (!cancelled && url && !uploadedRef.current) {
-                setImageSrc(url);
-            }
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     const handleClick = () => {
         if (!isUpdatable) return;
         inputRef.current?.click();
     };
 
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        e.target.value = "";
-        if (!file) return;
-
-        uploadedRef.current = true;
-        const { avatarUrl } = await uploadAvatar(file);
-        setImageSrc(`${avatarUrl}?v=${Date.now()}`);
-    };
-
-    const avatarBaseProps: AvatarBaseProps = {
-        size, imageSrc, children, ...props
+    const avatarBaseProps: Omit<AvatarProps, 'onUrlChange'> = {
+        size, url, children, ...props
     } as const;
 
     const avatarContainerClassname = cn(
@@ -87,6 +66,15 @@ function Avatar({
         avatarSizeClasses[size],
         className
     );
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.currentTarget.value = "";
+        if (!file) return;
+
+        const { avatarUrl } = await uploadAvatar(file);
+        onUrlChange(avatarUrl);
+    };
 
     return (
         isUpdatable ? (
@@ -119,13 +107,11 @@ function Avatar({
     )
 }
 
-interface AvatarBaseProps extends AvatarProps {
-    imageSrc: string | null;
-};
+type AvatarBaseProps = Omit<AvatarProps, 'onUrlChange'>;
 
 function AvatarBase({
     size,
-    imageSrc,
+    url,
     children,
     ...props
 }: AvatarBaseProps) {
@@ -139,7 +125,7 @@ function AvatarBase({
             "
             { ...props }
         >
-            { imageSrc && <AvatarImage src={ imageSrc } /> }
+            { url && <AvatarImage src={ url } /> }
             { children }
         </AvatarPrimitive.Root>
     )

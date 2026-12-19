@@ -36,12 +36,17 @@ export function VerifyOtpForm({
     });
 
     const onSubmit = form.handleSubmit(
-        (data) => {
-            verifyOtp({
+        async (data) => {
+            const result = await verifyOtp({
                 email,
                 token: data.token.trim(),
                 type,
             });
+
+            if (result?.error) {
+                form.setError("root", { message: result.error });
+                return;
+            };
         },
     );
 

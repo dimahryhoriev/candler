@@ -1,13 +1,15 @@
 'use server'
 
 import { createSupabaseServerClient } from "../../clients/server-client";
-import { getUser } from "./get-user";
 
-export async function getAvatarUrl(): Promise<string | null> {
+export async function fetchAvatarUrl(): Promise<string | null> {
     const supabase = await createSupabaseServerClient();
-    const user = await getUser();
+    const {
+        data: { user },
+        error: authError,
+    } = await supabase.auth.getUser();
 
-    if (!user?.id) return null;
+    if (authError || !user?.id) return null;
 
     const { data, error } = await supabase
         .from("profiles")
@@ -15,6 +17,10 @@ export async function getAvatarUrl(): Promise<string | null> {
         .eq("id", user.id)
         .maybeSingle();
 
-    if (error) return null;
+    if (error) {
+        console.error("Failed to fetch avatar_url:", error.message);
+        return null;
+    }
+
     return data?.avatar_url ?? null;
 }

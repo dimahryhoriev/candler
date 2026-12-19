@@ -1,7 +1,6 @@
 'use server'
 
 import { createSupabaseServerClient } from "../../clients/server-client";
-import { getUser } from "./get-user";
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
 
@@ -28,7 +27,7 @@ export async function uploadAvatar(
     }
 
     const supabase = await createSupabaseServerClient();
-    const user = await getUser();
+    const { data: { user } } = await supabase.auth.getUser();
 
     if (!user?.id) {
         throw new Error("User is not authorized");
