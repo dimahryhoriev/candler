@@ -77,40 +77,32 @@ function Avatar({
         setImageSrc(`${avatarUrl}?v=${Date.now()}`);
     };
 
+    const avatarBaseProps: AvatarBaseProps = {
+        size, imageSrc, children, ...props
+    } as const;
+
+    const avatarContainerClassname = cn(
+        "group/avatar relative flex shrink-0",
+        "rounded-full select-none cursor-pointer",
+        avatarSizeClasses[size],
+        className
+    );
+
     return (
-        <div className="relative inline-flex shrink-0">
-            <button
-                type="button"
-                disabled={ !isUpdatable }
-                onClick={ handleClick }
-                data-slot="avatar"
-                data-size={ size }
-                className={ cn(
-                    "group/avatar relative flex shrink-0 rounded-full select-none disabled:cursor-default",
-                    avatarSizeClasses[size],
-                    className
-                ) }
-            >
-                <AvatarPrimitive.Root
+        isUpdatable ? (
+            <div className="relative inline-flex shrink-0">
+                <button
+                    type="button"
+                    onClick={ handleClick }
+                    data-slot="avatar"
                     data-size={ size }
-                    className="
-                        relative flex size-full shrink-0 rounded-full after:pointer-events-none
-                        after:absolute after:inset-0 after:rounded-full after:border after:border-border
-                        after:mix-blend-darken dark:after:mix-blend-lighten
-                    "
-                    { ...props }
+                    className={ avatarContainerClassname }
                 >
-                    { imageSrc && <AvatarImage src={ imageSrc } /> }
-                    { children }
-                </AvatarPrimitive.Root>
-                { isUpdatable && (
+                    <AvatarBase { ...avatarBaseProps } />
                     <AvatarUpdateOverlay>
                         <Pencil />
                     </AvatarUpdateOverlay>
-                ) }
-            </button>
-
-            { isUpdatable && (
+                </button>
                 <input
                     ref={ inputRef }
                     type="file"
@@ -118,9 +110,39 @@ function Avatar({
                     onChange={ handleFileChange }
                     className="hidden"
                 />
-            ) }
-        </div>
-    );
+            </div>
+        ) : (
+            <div className={ avatarContainerClassname }>
+                <AvatarBase { ...avatarBaseProps } />
+            </div >
+        )
+    )
+}
+
+interface AvatarBaseProps extends AvatarProps {
+    imageSrc: string | null;
+};
+
+function AvatarBase({
+    size,
+    imageSrc,
+    children,
+    ...props
+}: AvatarBaseProps) {
+    return (
+        <AvatarPrimitive.Root
+            data-size={ size }
+            className="
+                relative flex size-full shrink-0 rounded-full after:pointer-events-none
+                after:absolute after:inset-0 after:rounded-full after:border after:border-border
+                after:mix-blend-darken dark:after:mix-blend-lighten
+            "
+            { ...props }
+        >
+            { imageSrc && <AvatarImage src={ imageSrc } /> }
+            { children }
+        </AvatarPrimitive.Root>
+    )
 }
 
 function AvatarImage({
