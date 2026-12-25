@@ -4,6 +4,7 @@ import { fetchAvatarUrl } from "@/lib/api/supabase/session/user/fetch-avatar-url
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const AVATAR_QUERY_KEY = ['avatar'] as const;
+export const AVATAR_STALE_TIME = 5 * 60 * 1000;
 
 export function useAvatarUrl() {
     const queryClient = useQueryClient();
@@ -11,7 +12,7 @@ export function useAvatarUrl() {
     const query = useQuery({
         queryKey: AVATAR_QUERY_KEY,
         queryFn: fetchAvatarUrl,
-        staleTime: 5 * 60 * 1000,
+        staleTime: AVATAR_STALE_TIME,
     });
 
     const setAvatarUrl = (url: string | null) => {

@@ -1,6 +1,7 @@
-'use server'
+'use client'
 
-import { createSupabaseServerClient } from "../../clients/server-client";
+import { preloadImage } from "@/lib/img/preload-image";
+import { createSupabaseBrowserClient } from "../../clients/browser-client";
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
 
@@ -26,7 +27,7 @@ export async function uploadAvatar(
         throw new Error("Only JPG, PNG, and WebP are allowed");
     }
 
-    const supabase = await createSupabaseServerClient();
+    const supabase = createSupabaseBrowserClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user?.id) {
@@ -50,7 +51,9 @@ export async function uploadAvatar(
         .from("avatars")
         .getPublicUrl(filePath);
 
-    const avatarUrl = publicUrlData.publicUrl;
+    const avatarUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+
+    await preloadImage(avatarUrl);
 
     const { error: updateError } = await supabase
         .from("profiles")

@@ -22,5 +22,6 @@ export async function fetchAvatarUrl(): Promise<string | null> {
         return null;
     }
 
-    return data?.avatar_url ?? null;
+    const url = data?.avatar_url;
+    return url ?? null;
 }
