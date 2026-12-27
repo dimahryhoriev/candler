@@ -4,7 +4,7 @@ import { HeaderActions } from "./header-actions";
 import { HeaderHomeLink } from "./header-home-link";
 import { HeaderNavbar } from "./header-navbar";
 
-export function Header() {
+export async function Header() {
     return (
         <header
             className="
@@ -23,7 +23,7 @@ export function Header() {
                 <Suspense
                     fallback={
                         <Skeleton
-                            className="w-32 h-9"
+                            className="w-32 h-11"
                         />
                     }
                 >

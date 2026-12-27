@@ -1,18 +1,36 @@
+'use client'
+
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAvatarUrl } from "@/hooks/use-avatar-url";
 import { signOut } from "@/lib/api/supabase/session/sign-out/sign-out";
 import Link from "next/link";
 
-export function ProfileDropdownMenu({
-    displayName,
-}: {
+interface ProfileDropdownMenuProps {
+    userId: string;
     displayName: string;
-}) {
+    initialAvatarUrl?: string | null;
+};
+
+export function ProfileDropdownMenu({
+    userId,
+    displayName,
+    initialAvatarUrl,
+}: ProfileDropdownMenuProps) {
+    const { avatarUrl, setAvatarUrl } = useAvatarUrl({
+        initialUrl: initialAvatarUrl,
+        userId
+    });
+
     return (
         <DropdownMenu modal={ false }>
             <DropdownMenuTrigger asChild>
-                <Avatar className="cursor-pointer">
+                <Avatar
+                    className="cursor-pointer"
+                    url={ avatarUrl }
+                    onUrlChange={ setAvatarUrl }
+                >
                     <AvatarFallback className="text-lg font-medium">
                         { displayName[0] }
                     </AvatarFallback>
@@ -34,7 +52,11 @@ export function ProfileDropdownMenu({
                     asChild
                 >
                     <Link href="/profile">
-                        <Avatar className="size-10">
+                        <Avatar
+                            className="size-10"
+                            url={ avatarUrl }
+                            onUrlChange={ setAvatarUrl }
+                        >
                             <AvatarFallback className="text-lg font-medium !text-muted-foreground">
                                 { displayName[0] }
                             </AvatarFallback>

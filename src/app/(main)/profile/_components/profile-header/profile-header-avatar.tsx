@@ -2,21 +2,33 @@
 
 import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar";
 import { useOnlineStatus } from "@/hooks/network/use-online-status";
+import { useAvatarUrl } from "@/hooks/use-avatar-url";
 
 interface ProfileHeaderAvatarProps {
     displayName: string;
+    initialAvatarUrl?: string | null;
+    userId: string;
 };
 
 export function ProfileHeaderAvatar({
     displayName,
+    initialAvatarUrl,
+    userId,
 }: ProfileHeaderAvatarProps) {
+    console.log(initialAvatarUrl)
     const isOnline = useOnlineStatus();
+    const { avatarUrl, setAvatarUrl } = useAvatarUrl({
+        initialUrl: initialAvatarUrl,
+        userId,
+    });
 
     return (
         <Avatar
+            className="cursor-pointer"
             size="6xl"
             isUpdatable={ true }
-            className="cursor-pointer"
+            url={ avatarUrl }
+            onUrlChange={ setAvatarUrl }
         >
             <AvatarBadge
                 className={ isOnline
