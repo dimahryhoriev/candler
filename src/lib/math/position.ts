@@ -44,8 +44,8 @@ export function scaleAngleToPoint({
     const rad = (angle * Math.PI) / 180;
 
     return {
-        x: circle.center.x + circle.r * Math.cos(rad),
-        y: circle.center.y + circle.r * Math.sin(rad),
+        x: Number((circle.center.x + circle.r * Math.cos(rad)).toFixed(4)),
+        y: Number((circle.center.y + circle.r * Math.sin(rad)).toFixed(4)),
     };
 };
 

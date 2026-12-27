@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button";
+import { fetchAvatarUrl } from "@/lib/api/supabase/session/user/fetch-avatar-url";
 import { getUser } from "@/lib/api/supabase/session/user/get-user";
 import Link from "next/link";
 import { ProfileDropdownMenu } from "./profile-dropdown-menu";
 
 export async function HeaderActions() {
     const user = await getUser();
+    const userId = user?.id ?? null;
+    const initialAvatarUrl = await fetchAvatarUrl(userId)
 
     return (
         <div
@@ -13,7 +16,7 @@ export async function HeaderActions() {
             "
         >
             {
-                !user
+                !user?.id
                     ? (
                         <>
                             <Button
@@ -46,7 +49,9 @@ export async function HeaderActions() {
                     )
                     : (
                         <ProfileDropdownMenu
+                            userId={ user.id }
                             displayName={ user.user_metadata.name }
+                            initialAvatarUrl={ initialAvatarUrl }
                         />
                     )
             }

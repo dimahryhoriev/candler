@@ -6,13 +6,21 @@ import { useAvatarUrl } from "@/hooks/use-avatar-url";
 
 interface ProfileHeaderAvatarProps {
     displayName: string;
+    initialAvatarUrl?: string | null;
+    userId: string;
 };
 
 export function ProfileHeaderAvatar({
     displayName,
+    initialAvatarUrl,
+    userId,
 }: ProfileHeaderAvatarProps) {
+    console.log(initialAvatarUrl)
     const isOnline = useOnlineStatus();
-    const { avatarUrl, setAvatarUrl } = useAvatarUrl();
+    const { avatarUrl, setAvatarUrl } = useAvatarUrl({
+        initialUrl: initialAvatarUrl,
+        userId,
+    });
 
     return (
         <Avatar

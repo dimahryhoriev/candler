@@ -7,12 +7,21 @@ import { useAvatarUrl } from "@/hooks/use-avatar-url";
 import { signOut } from "@/lib/api/supabase/session/sign-out/sign-out";
 import Link from "next/link";
 
-export function ProfileDropdownMenu({
-    displayName,
-}: {
+interface ProfileDropdownMenuProps {
+    userId: string;
     displayName: string;
-}) {
-    const { avatarUrl, setAvatarUrl } = useAvatarUrl();
+    initialAvatarUrl?: string | null;
+};
+
+export function ProfileDropdownMenu({
+    userId,
+    displayName,
+    initialAvatarUrl,
+}: ProfileDropdownMenuProps) {
+    const { avatarUrl, setAvatarUrl } = useAvatarUrl({
+        initialUrl: initialAvatarUrl,
+        userId
+    });
 
     return (
         <DropdownMenu modal={ false }>

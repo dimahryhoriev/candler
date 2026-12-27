@@ -125,25 +125,17 @@ function AvatarBase({
             "
             { ...props }
         >
-            { url && <AvatarImage src={ url } /> }
-            { children }
+            { url ? (
+                /* eslint-disable-next-line */
+                < img
+                    src={ url }
+                    alt=""
+                    decoding="sync"
+                    data-slot="avatar-image"
+                    className="aspect-square size-full rounded-full object-cover"
+                />
+            ) : children }
         </AvatarPrimitive.Root>
-    )
-}
-
-function AvatarImage({
-    className,
-    ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Image>) {
-    return (
-        <AvatarPrimitive.Image
-            data-slot="avatar-image"
-            className={ cn(
-                "aspect-square size-full rounded-full object-cover",
-                className
-            ) }
-            { ...props }
-        />
     )
 }
 
@@ -264,6 +256,6 @@ export {
     AvatarBadge,
     AvatarFallback,
     AvatarGroup,
-    AvatarGroupCount,
-    AvatarImage
+    AvatarGroupCount
 }
+

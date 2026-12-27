@@ -2,19 +2,17 @@
 
 import { createSupabaseServerClient } from "../../clients/server-client";
 
-export async function fetchAvatarUrl(): Promise<string | null> {
-    const supabase = await createSupabaseServerClient();
-    const {
-        data: { user },
-        error: authError,
-    } = await supabase.auth.getUser();
+export async function fetchAvatarUrl(
+    userId?: string | null,
+): Promise<string | null> {
+    if (!userId) return null;
 
-    if (authError || !user?.id) return null;
+    const supabase = await createSupabaseServerClient();
 
     const { data, error } = await supabase
         .from("profiles")
         .select("avatar_url")
-        .eq("id", user.id)
+        .eq("id", userId)
         .maybeSingle();
 
     if (error) {

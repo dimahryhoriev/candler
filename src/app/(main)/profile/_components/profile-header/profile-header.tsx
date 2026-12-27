@@ -1,27 +1,36 @@
-import { getUser } from "@/lib/api/supabase/session/user/get-user";
-import { dateTimeFormatters } from "@/lib/format";
 import { ProfileHeaderAvatar } from "./profile-header-avatar";
 import { ProfileHeaderOnlineStatus } from "./profile-header-online-status";
 
-export async function ProfileHeader() {
-    const user = await getUser();
-    const displayName = user?.user_metadata.name ?? '——';
-    const username = user?.user_metadata?.username ?? '——';
-    const emailAddress = user?.email ?? '——';
+interface ProfileHeaderProps {
+    userId: string;
+    displayName: string;
+    username: string;
+    emailAddress: string;
+    accountCreatedAt: string;
+    initialAvatarUrl?: string | null;
+}
 
-    const accountCreatedAt = user?.created_at
-        ? dateTimeFormatters.DMY.format(new Date(user.created_at))
-        : '--'
-
+export async function ProfileHeader({
+    userId,
+    displayName,
+    username,
+    emailAddress,
+    accountCreatedAt,
+    initialAvatarUrl,
+}: ProfileHeaderProps) {
     return (
         <div
             className="flex gap-8"
         >
-            <ProfileHeaderAvatar displayName={ displayName } />
+            <ProfileHeaderAvatar
+                userId={ userId }
+                displayName={ displayName }
+                initialAvatarUrl={ initialAvatarUrl }
+            />
             <div className="flex flex-col justify-between">
                 <div className="flex gap-3 h-fit items-center">
                     <h1 className="text-4xl font-semibold">
-                        { displayName }
+                        { displayName ?? '——' }
                     </h1>
                     <ProfileHeaderOnlineStatus />
                 </div>
