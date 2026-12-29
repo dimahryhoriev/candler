@@ -38,6 +38,7 @@ interface AvatarProps
     onUrlChange: (url: AvatarUrl) => void;
     size?: AvatarSize;
     isUpdatable?: boolean;
+    badge?: React.ReactNode;
 };
 
 function Avatar({
@@ -46,6 +47,7 @@ function Avatar({
     isUpdatable = false,
     url,
     onUrlChange,
+    badge,
     children,
     ...props
 }: AvatarProps) {
@@ -56,8 +58,8 @@ function Avatar({
         inputRef.current?.click();
     };
 
-    const avatarBaseProps: Omit<AvatarProps, 'onUrlChange'> = {
-        size, url, children, ...props
+    const avatarBaseProps: AvatarBaseProps = {
+        size, url, badge, children, ...props
     } as const;
 
     const avatarContainerClassname = cn(
@@ -107,11 +109,12 @@ function Avatar({
     )
 }
 
-type AvatarBaseProps = Omit<AvatarProps, 'onUrlChange'>;
+type AvatarBaseProps = Omit<AvatarProps, 'onUrlChange' | 'displayName'>;
 
 function AvatarBase({
     size,
     url,
+    badge,
     children,
     ...props
 }: AvatarBaseProps) {
@@ -125,7 +128,7 @@ function AvatarBase({
             "
             { ...props }
         >
-            { url ? (
+            { url && (
                 /* eslint-disable-next-line */
                 < img
                     src={ url }
@@ -134,7 +137,9 @@ function AvatarBase({
                     data-slot="avatar-image"
                     className="aspect-square size-full rounded-full object-cover"
                 />
-            ) : children }
+            ) }
+            { badge }
+            { children }
         </AvatarPrimitive.Root>
     )
 }

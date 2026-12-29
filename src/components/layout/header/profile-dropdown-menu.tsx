@@ -31,9 +31,11 @@ export function ProfileDropdownMenu({
                     url={ avatarUrl }
                     onUrlChange={ setAvatarUrl }
                 >
-                    <AvatarFallback className="text-lg font-medium">
-                        { displayName[0] }
-                    </AvatarFallback>
+                    { !avatarUrl && (
+                        <AvatarFallback className="text-lg font-medium">
+                            { displayName[0] }
+                        </AvatarFallback>
+                    ) }
                 </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -57,9 +59,11 @@ export function ProfileDropdownMenu({
                             url={ avatarUrl }
                             onUrlChange={ setAvatarUrl }
                         >
-                            <AvatarFallback className="text-lg font-medium !text-muted-foreground">
-                                { displayName[0] }
-                            </AvatarFallback>
+                            { !avatarUrl && (
+                                <AvatarFallback className="text-lg font-medium !text-muted-foreground">
+                                    { displayName[0] }
+                                </AvatarFallback>
+                            ) }
                         </Avatar>
                         <DropdownMenuLabel className="text-sm text-black font-normal">
                             { displayName }

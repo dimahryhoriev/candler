@@ -1,6 +1,6 @@
 'use client'
 
-import { fetchAvatarUrl } from "@/lib/api/supabase/session/user/fetch-avatar-url";
+import { getUserProfile } from "@/lib/api/supabase/session/user/get-user-profile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const AVATAR_QUERY_KEY = ['avatar'] as const;
@@ -20,7 +20,10 @@ export function useAvatarUrl({
 
     const query = useQuery({
         queryKey,
-        queryFn: () => fetchAvatarUrl(userId),
+        queryFn: async () => {
+            const profile = await getUserProfile(userId);
+            return profile?.avatar_url ?? null;
+        },
         staleTime: AVATAR_STALE_TIME,
         ...(initialUrl !== undefined ? { initialData: initialUrl } : {}),
     });
